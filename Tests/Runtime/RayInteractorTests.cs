@@ -1,3 +1,6 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -103,7 +106,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(recorder.total.y, Is.GreaterThan(-k_MomentumScrollDistance + k_MomentumTolerance));
         }
 
-#if UIELEMENTS_MODULE_PRESENT && UNITY_6000_3_OR_NEWER
+#if UIELEMENTS_MODULE_PRESENT && UIELEMENTS_CONTROLS_AVAILABLE && UNITY_6000_3_OR_NEWER
         [UnityTest]
         public IEnumerator UIToolkitMomentumContinuesUntilPressed()
         {
@@ -355,6 +358,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             var interactable = TestUtilities.CreateGrabInteractable();
             interactable.transform.position = interactor.transform.position + interactor.transform.forward * 5.0f;
 
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
+
             // Wait for Physics update for hit
             yield return new WaitForFixedUpdate();
             yield return null;
@@ -366,19 +371,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.True);
@@ -687,6 +680,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateRayInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             interactor.transform.position = Vector3.zero;
             interactor.transform.forward = Vector3.forward;
             var interactable = TestUtilities.CreateGrabInteractable();
@@ -696,21 +690,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
             // Wait for Physics update for hit
             yield return new WaitForFixedUpdate();
-            yield return null;
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactor.interactablesSelected, Is.EqualTo(new[] { interactable }));
@@ -1170,6 +1151,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateRayInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             interactor.transform.position = Vector3.zero;
             interactor.transform.forward = Vector3.forward;
             var interactable = TestUtilities.CreateGrabInteractable();
@@ -1179,19 +1161,10 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             snapVolume.snapToCollider = interactable.colliders[0];
             snapVolume.transform.position = interactable.transform.position;
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
+            // Wait for Physics update for hit
+            yield return new WaitForFixedUpdate();
 
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactor.interactablesSelected, Is.EqualTo(new[] { interactable }));

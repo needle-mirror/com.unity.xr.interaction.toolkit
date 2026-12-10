@@ -1,2 +1,2 @@
 > [!IMPORTANT]
-> In Unity 6.5 and newer, the Built-In Render Pipeline is deprecated and will be made obsolete in a future release. For more information, refer to [Migrating from the Built-In Render Pipeline to URP](https://docs.unity3d.com/6000.5/Documentation/Manual/urp/upgrading-from-birp.html) and [Render pipeline feature comparison](https://docs.unity3d.com/6000.5/Documentation/Manual/render-pipelines-feature-comparison.html).
+> In Unity 7.0 and newer, the Built-In Render Pipeline isn't supported. For more information, refer to [Migrating from the Built-In Render Pipeline to URP](xref:um-upgrading-from-birp) and [Render pipeline feature comparison](xref:um-render-pipelines-feature-comparison).

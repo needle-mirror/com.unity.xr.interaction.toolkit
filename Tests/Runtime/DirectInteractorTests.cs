@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -95,20 +96,11 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             var manager = TestUtilities.CreateInteractionManager();
             var interactable = TestUtilities.CreateGrabInteractable();
             var directInteractor = TestUtilities.CreateDirectInteractor();
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(directInteractor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
+            directInteractor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             yield return new WaitForFixedUpdate();
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+
+            directInteractor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(directInteractor.interactablesSelected, Is.EqualTo(new[] { interactable }));
@@ -199,47 +191,23 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             var interactable = TestUtilities.CreateGrabInteractable();
 
             var directInteractor1 = TestUtilities.CreateDirectInteractor();
+            directInteractor1.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             directInteractor1.name = "directInteractor1";
-            var controllerRecorder1 = TestUtilities.CreateControllerRecorder(directInteractor1, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
 
             var directInteractor2 = TestUtilities.CreateDirectInteractor();
+            directInteractor2.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             directInteractor2.name = "directInteractor2";
-            var controllerRecorder2 = TestUtilities.CreateControllerRecorder(directInteractor2, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-
-            controllerRecorder1.isPlaying = true;
-            controllerRecorder1.visitEachFrame = true;
 
             // Wait for Physics update for trigger collision
             yield return new WaitForFixedUpdate();
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+
+            directInteractor1.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             // directInteractor1 grabs the interactable
             Assert.That(interactable.interactorsSelecting, Is.EqualTo(new[] { directInteractor1 }), "In first frame, controller 1 should grab the interactable.");
 
-            controllerRecorder2.isPlaying = true;
-            controllerRecorder2.visitEachFrame = true;
-
-            // Wait for the proper interaction that signifies the handoff
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            directInteractor2.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             // directInteractor2 grabs the interactable from directInteractor1

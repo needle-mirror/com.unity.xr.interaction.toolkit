@@ -1,3 +1,6 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 #if UIELEMENTS_MODULE_PRESENT
 #if UNITY_6000_2_OR_NEWER
 #define UITOOLKIT_WORLDSPACE_ENABLED
@@ -36,12 +39,26 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
         public IPanelComponent hitPanelComponent;
 #else
-        public UIDocument hitDocument;
+        public UIDocument hitPanelComponent;
 #endif
         public VisualElement hitElement;
 
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
         public readonly bool TryGetPanelComponent(out IPanelComponent panelComponent)
+        {
+            // Cast to Object so a destroyed panel component counts as null, which a null check on the interface would miss.
+            panelComponent = hitPanelComponent;
+            if (panelComponent as Object != null)
+                return true;
+
+            if (hitCollider != null && hitCollider.TryGetComponent(out panelComponent))
+                return true;
+
+            panelComponent = null;
+            return false;
+        }
+#else
+        public readonly bool TryGetPanelComponent(out UIDocument panelComponent)
         {
             panelComponent = hitPanelComponent;
             if (panelComponent != null)
@@ -53,29 +70,6 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
             return false;
         }
 #endif
-
-        public readonly bool TryGetUIDocument(out UIDocument document)
-        {
-#if UITOOLKIT_PANEL_RENDERER_ENABLED
-            if (TryGetPanelComponent(out var panelComponent) && panelComponent is UIDocument uiDocument)
-            {
-                document = uiDocument;
-                return true;
-            }
-
-            document = null;
-            return false;
-#else
-            document = hitDocument;
-            if (document != null)
-                return true;
-
-            if (hitCollider != null && hitCollider.TryGetComponent(out document))
-                return true;
-
-            return false;
-#endif
-        }
 #endif
     }
 
@@ -91,7 +85,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
         public IPanelComponent hitPanelComponent;
 #else
-        public UIDocument hitDocument;
+        public UIDocument hitPanelComponent;
 #endif
 #endif
     }
@@ -174,7 +168,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
             public IPanelComponent panelComponent;
 #else
-            public UIDocument document;
+            public UIDocument panelComponent;
 #endif
             public GameObject uiObject;
         }
@@ -216,24 +210,18 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
                     currentState.uiObject = hitPanel.gameObject;
                 }
 #else
-                if (hitElement != null && hitData.TryGetUIDocument(out var hitDocument) && hitDocument.isActiveAndEnabled)
+                if (hitElement != null && hitData.TryGetPanelComponent(out var hitPanel) && hitPanel.isActiveAndEnabled)
                 {
                     currentState.element = hitElement;
-                    currentState.document = hitDocument;
-                    currentState.uiObject = hitDocument.gameObject;
+                    currentState.panelComponent = hitPanel;
+                    currentState.uiObject = hitPanel.gameObject;
                 }
 #endif
             }
 
-#if UITOOLKIT_PANEL_RENDERER_ENABLED
             if (ReferenceEquals(previousState.element, currentState.element) &&
                 ReferenceEquals(previousState.panelComponent, currentState.panelComponent) &&
                 previousState.uiObject == currentState.uiObject)
-#else
-            if (ReferenceEquals(previousState.element, currentState.element) &&
-                ReferenceEquals(previousState.document, currentState.document) &&
-                previousState.uiObject == currentState.uiObject)
-#endif
             {
                 return; // No state change
             }
@@ -256,7 +244,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #pragma warning restore CS0618
                     args.panelComponent = previousState.panelComponent;
 #else
-                    args.uiDocument = previousState.document;
+                    args.uiDocument = previousState.panelComponent;
 #endif
 
                     deviceModel.selectableObject = previousState.uiObject;
@@ -278,11 +266,15 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #pragma warning restore CS0618
                     args.panelComponent = currentState.panelComponent;
 #else
-                    args.uiDocument = currentState.document;
+                    args.uiDocument = currentState.panelComponent;
 #endif
 
                     deviceModel.selectableObject = currentState.uiObject;
+#if UIELEMENTS_CONTROLS_AVAILABLE
                     deviceModel.isScrollable = currentState.element is ScrollView || currentState.element.GetFirstAncestorOfType<ScrollView>() != null;
+#else
+                    deviceModel.isScrollable = false;
+#endif
                     args.deviceModel = deviceModel;
 
                     hoverInteractor.OnUIHoverEntered(args);
@@ -591,7 +583,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
                 hitPanelComponent = trackedState.hit.panelComponent,
 #else
-                hitDocument = trackedState.hit.document,
+                hitPanelComponent = trackedState.hit.document,
 #endif
                 hitElement = trackedState.hit.element,
             };
@@ -708,24 +700,26 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
         /// UI Toolkit panel component (<see cref="UIDocument"/> or <see cref="PanelRenderer"/>).
         /// </summary>
         /// <param name="colliders">List of type <see cref="Collider"/>.</param>
-        /// <returns>Will return <see langword="true"/> if a panel component is found on the first collider in the list.</returns>
+        /// <returns>Will return <see langword="true"/> if a panel component is found on the first collider in the list.
+        /// Returns <see langword="false"/> if the list is empty or the first collider is destroyed,
+        /// or when the panel component is not found.</returns>
         public static bool IsValidUIToolkitInteraction(List<Collider> colliders)
         {
-            return colliders.Count > 0 && HasPanelComponent(colliders[0]);
+            return colliders.Count > 0 && colliders[0] != null && HasPanelComponent(colliders[0].gameObject);
         }
 
         /// <summary>
-        /// Takes a single collider and checks to see if that collider has a UI Toolkit panel component
+        /// Checks whether a GameObject has a UI Toolkit panel component
         /// (<see cref="UIDocument"/> or <see cref="PanelRenderer"/>).
         /// </summary>
-        /// <param name="collider">The <see cref="Collider"/> to check.</param>
-        /// <returns>Will return <see langword="true"/> if a panel component is found on the <paramref name="collider"/>.</returns>
-        public static bool HasPanelComponent(Collider collider)
+        /// <param name="target">The <see cref="GameObject"/> to check, such as the GameObject of a hit collider or an interactable.</param>
+        /// <returns>Will return <see langword="true"/> if a panel component is found on the <paramref name="target"/>.</returns>
+        public static bool HasPanelComponent(GameObject target)
         {
 #if UITOOLKIT_PANEL_RENDERER_ENABLED
-            return collider.TryGetComponent<IPanelComponent>(out _);
+            return target.TryGetComponent<IPanelComponent>(out _);
 #elif UITOOLKIT_WORLDSPACE_ENABLED
-            return collider.TryGetComponent(out UIDocument _);
+            return target.TryGetComponent(out UIDocument _);
 #else
             return false;
 #endif

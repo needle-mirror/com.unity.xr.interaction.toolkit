@@ -53,12 +53,12 @@ Eye tracking also needs a runtime permission on Meta Quest and Android XR. In th
 
 ### Microgesture support via OpenXR
 
-[Microgesture UI scrolling](#microgesture-ui-scrolling) and [microgesture locomotion](#microgesture-locomotion) read thumb taps and swipes from the OpenXR Hand Interaction Profile. To use them, open **Edit** &gt; **Project Settings** &gt; **XR Plug-in Management** &gt; **OpenXR** and enable the **Hand Interaction Profile Microgestures** feature. Without it, the rest of the sample works as usual.
+[Microgesture UI scrolling](#microgesture-ui-scrolling) and [microgesture locomotion](#microgesture-locomotion) require microgestures. To use them, open **Edit** &gt; **Project Settings** &gt; **XR Plug-in Management** &gt; **OpenXR** and enable the **Hand Interaction Profile** and **Hand Interaction Profile Microgestures** features, in addition to the **Hand Tracking Subsystem** feature from [Prerequisites and setup](#prerequisites-and-setup). For details, refer to the XR Hands [microgesture requirements](xref:xrhands-microgestures#requirements). If microgestures aren't available, the sample's other hand tracking features work as usual.
 
 For how each microgesture is defined, refer to [XR_META_hand_tracking_microgestures](https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_META_hand_tracking_microgestures) in the OpenXR specification.
 
 > [!NOTE]
-> Microgestures require OpenXR Plugin 7.0.0-pre.1 or newer.
+> Microgestures require the OpenXR Plugin and XR Hands packages, version 7.0.0-pre.1 or newer.
 
 The main Hands Interaction Demo scene can be opened from the location `Assets\Samples\XR Interaction Toolkit\[version]\Hands Interaction Demo\HandsDemoScene`. This scene uses the assets in the list below. The prefabs are designed as a starting point for your own XR hand interaction based projects.
 

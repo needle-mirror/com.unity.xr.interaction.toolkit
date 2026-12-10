@@ -1,5 +1,6 @@
 * [XR Interaction Toolkit](index.md)
 * [What's new in 7.0](xref:xri-whats-new-7-0)
+  * [Upgrade to XR Interaction Toolkit 7.0](xref:xri-upgrade-guide-7-0)
   * [XRI 3.0 upgrade guide](upgrade-guide-3.0.md)
   * Previous releases
     * [What's new in 3.7](xref:xri-whats-new-3-7)

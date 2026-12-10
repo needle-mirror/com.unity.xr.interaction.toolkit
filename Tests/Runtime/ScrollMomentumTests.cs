@@ -1,5 +1,8 @@
-#if UIELEMENTS_MODULE_PRESENT && UNITY_6000_2_OR_NEWER
-#define UITOOLKIT_WORLDSPACE_ENABLED
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
+#if UIELEMENTS_MODULE_PRESENT && UIELEMENTS_CONTROLS_AVAILABLE && UNITY_6000_2_OR_NEWER
+#define UITOOLKIT_SCROLLVIEW_ENABLED
 #endif
 using System.Collections;
 using NUnit.Framework;
@@ -7,7 +10,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
 using UnityEngine.UIElements;
 #endif
 
@@ -45,7 +48,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             m_ScrollMomentum.Clear();
             TestUtilities.DestroyAllSceneObjects();
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             if (m_PanelSettings != null)
                 Object.DestroyImmediate(m_PanelSettings);
 #endif
@@ -265,7 +268,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(recorder.deltas, Is.Empty);
         }
 
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
         const float k_ViewSize = 200f;
         const float k_ContentHeight = 4000f;
         const float k_StartOffset = 1000f;

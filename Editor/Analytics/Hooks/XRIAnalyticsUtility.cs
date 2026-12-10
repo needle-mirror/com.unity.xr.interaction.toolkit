@@ -377,7 +377,26 @@ namespace UnityEditor.XR.Interaction.Toolkit.Analytics.Hooks
             if (s_XRIAssemblies == null || s_XRIAssemblies.Count == 0)
             {
                 s_XRIAssemblies ??= new List<Assembly>();
-                foreach (var assembly in CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies))
+#if UNITY_7000_0_A23_OR_NEWER
+                var compilationAssemblies = CompilationPipeline.GetProjects(ProjectTarget.Player);
+                foreach (var project in compilationAssemblies)
+                {
+                    if (project.name.StartsWith("Unity.XR.Interaction.Toolkit"))
+                    {
+                        try
+                        {
+                            var reflectionAssembly = CurrentAssemblies.LoadFromPath(project.outputPath);
+                            s_XRIAssemblies.Add(reflectionAssembly);
+                        }
+                        catch
+                        {
+                            // Ignore any exceptions loading the assembly
+                        }
+                    }
+                }
+#else
+                var compilationAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies);
+                foreach (var assembly in compilationAssemblies)
                 {
                     if (assembly.name.StartsWith("Unity.XR.Interaction.Toolkit"))
                     {
@@ -396,6 +415,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Analytics.Hooks
                         }
                     }
                 }
+#endif
 
                 // Fallback in case the assembly loading code above fails
                 // to at least ensure the core Unity.XR.Interaction.Toolkit assembly is included

@@ -52,7 +52,7 @@ Basic world space UI panels using UI Toolkit require a `Collider` and a panel co
 
 See the image below for an example of a base world space UI configuration.
 
-![UI Document](images/xr-ui-toolkit-base-world-space-panel.png)
+![World space panel with a Panel Renderer and Box Collider](images/xr-ui-toolkit-base-world-space-panel.png)
 
 ### Panel Settings
 
@@ -65,11 +65,11 @@ Additionally, the **Collider Update Mode** defines if the panel component will c
 **Collider Update Mode** is an optional configuration, but will have implications how the GameObjects are configured and how XRI is used. In XRI, if no colliders are assigned to an interactable at runtime that interactable will search for colliders on the GameObject and its children. This can result in interactables incorrectly using panel colliders for interactable interaction. To avoid this, manually assign interactable colliders if there will be a panel component nested as a child. Alternatively, enabling **Is Trigger** on the existing panel collider or setting **Collider Is Trigger** in the panel settings when using **Collider Update Mode** to **Match 2-D document rect** will result in the trigger colliders not being added to the interactable collider list.
 
 > [!NOTE]
-> An example of a nested interactable using UI Documents can be found in the UI Toolkit Grab Interactable prefab in the XRI World Space UI sample demo scene.
+> An example of a nested interactable using a `PanelRenderer` can be found in the `UI Toolkit Grab UI` prefab in the XRI World Space UI sample demo scene.
 
 #### Dynamic collider registration with XRI
 
-When using **Match 2-D document rect** or **Match 3-D bounding box**, UI Toolkit creates the collider dynamically during `LateUpdate` after the panel's first render. This means the collider does not exist when `XRBaseInteractable` discovers colliders during `Awake`. When the [XR UI Toolkit Manager](xref:xri-xr-ui-toolkit-manager) is present in the scene, it monitors for colliders created by UI Toolkit panel components (`UIDocument` or `PanelRenderer`) and registers them with the interactable. If an `XRPokeFilter` component is present, it will also automatically recover when the collider is detected, re-enabling itself and initializing poke interaction. No manual intervention is required.
+When using **Match 2-D document rect** or **Match 3-D bounding box**, UI Toolkit creates the collider dynamically during `LateUpdate` after the panel's first render. This means the collider does not exist when `XRBaseInteractable` discovers colliders during `Awake`. When the [XR UI Toolkit Manager](xref:xri-xr-ui-toolkit-manager) is present in the scene, it monitors for colliders created by UI Toolkit panel components (`UIDocument` or `PanelRenderer`) and registers them with the interactable. If an `XRPokeFilter` component is present, it will also automatically recover when the collider is detected and initialize poke interaction. No manual intervention is required.
 
 The manager also handles colliders that are destroyed and recreated. A `UIDocument` destroys its collider when disabled and creates a new one when re-enabled. A `PanelRenderer` keeps its collider while disabled. On Unity 7, the manager subscribes to collider lifecycle events, so the stale reference is cleared and the new collider is registered with the interactable as soon as it changes, while the manager is enabled.
 
@@ -104,7 +104,7 @@ Adding an `XRSimpleInteractable` component and an `XRPokeFilter` component in ad
 > [!NOTE]
 > Poke is supported with both hands and controllers.
 
-![UI Document](images/xr-ui-toolkit-poke-world-space-panel.png)
+![World space panel configured for poke](images/xr-ui-toolkit-poke-world-space-panel.png)
 
 UI Toolkit `Button`, `Toggle`, and `Visual Element` all support z-depth with poke. Use the Translate style to set the initial z-depth of the UI element. This can be done via the UI Builder (Transform > Translate > Z) or by programmatically updating the style. The initial z-depth (relative to parent) is cached upon an interactors first interaction with the UI element, and the UI element depth will be reset to that initial z-depth when the interaction ends.
 

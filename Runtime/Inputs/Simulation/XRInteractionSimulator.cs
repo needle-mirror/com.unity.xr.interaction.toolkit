@@ -326,7 +326,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to translate in the x-axis (left/right) while held.")]
-        XRInputValueReader<float> m_TranslateXInput = new XRInputValueReader<float>("Translate X Input");
+        XRInputValueReader<float> m_TranslateXInput = new XRInputValueReader<float>("Translate X");
 
         /// <summary>
         /// The input used to translate in the x-axis (left/right) while held.
@@ -339,7 +339,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to translate in the y-axis (up/down) while held.")]
-        XRInputValueReader<float> m_TranslateYInput = new XRInputValueReader<float>("Translate Y Input");
+        XRInputValueReader<float> m_TranslateYInput = new XRInputValueReader<float>("Translate Y");
 
         /// <summary>
         /// The input used to translate in the y-axis (up/down) while held.
@@ -352,7 +352,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to translate in the z-axis (forward/back) while held.")]
-        XRInputValueReader<float> m_TranslateZInput = new XRInputValueReader<float>("Translate Z Input");
+        XRInputValueReader<float> m_TranslateZInput = new XRInputValueReader<float>("Translate Z");
 
         /// <summary>
         /// The input used to translate in the z-axis (forward/back) while held.
@@ -365,7 +365,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle enable manipulation of the left-hand controller when pressed.")]
-        XRInputButtonReader m_ToggleManipulateLeftInput;
+        XRInputButtonReader m_ToggleManipulateLeftInput = new XRInputButtonReader("Toggle Manipulate Left");
 
         /// <summary>
         /// The input used to toggle enable manipulation of the left-hand controller when pressed.
@@ -379,7 +379,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle enable manipulation of the right-hand controller when pressed")]
-        XRInputButtonReader m_ToggleManipulateRightInput;
+        XRInputButtonReader m_ToggleManipulateRightInput = new XRInputButtonReader("Toggle Manipulate Right");
 
         /// <summary>
         /// The input used to toggle enable manipulation of the right-hand controller when pressed.
@@ -393,7 +393,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used for controlling the left-hand device's actions for buttons or hand expressions.")]
-        XRInputButtonReader m_LeftDeviceActionsInput;
+        XRInputButtonReader m_LeftDeviceActionsInput = new XRInputButtonReader("Left Device Actions");
 
         /// <summary>
         /// The input used for controlling the left-hand device's actions for buttons or hand expressions.
@@ -406,7 +406,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to cycle between the different available devices.")]
-        XRInputButtonReader m_CycleDevicesInput;
+        XRInputButtonReader m_CycleDevicesInput = new XRInputButtonReader("Cycle Devices");
 
         /// <summary>
         /// The input used to cycle between the different available devices.
@@ -419,7 +419,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The keyboard input used to rotate by a scaled amount along or about the x- and y-axes.")]
-        XRInputValueReader<Vector2> m_KeyboardRotationDeltaInput = new XRInputValueReader<Vector2>("Keyboard Rotation Delta Input");
+        XRInputValueReader<Vector2> m_KeyboardRotationDeltaInput = new XRInputValueReader<Vector2>("Keyboard Rotation Delta");
 
         /// <summary>
         /// The keyboard input used to rotate by a scaled amount along or about the x- and y-axes.
@@ -432,7 +432,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle associated inputs from a mouse device.")]
-        XRInputButtonReader m_ToggleMouseInput;
+        XRInputButtonReader m_ToggleMouseInput = new XRInputButtonReader("Toggle Mouse");
 
         /// <summary>
         /// The input used to toggle associated inputs from a mouse device.
@@ -447,7 +447,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The mouse input used to rotate by a scaled amount along or about the x- and y-axes.")]
-        XRInputValueReader<Vector2> m_MouseRotationDeltaInput = new XRInputValueReader<Vector2>("Mouse Rotation Delta Input");
+        XRInputValueReader<Vector2> m_MouseRotationDeltaInput = new XRInputValueReader<Vector2>("Mouse Rotation Delta");
 
         /// <summary>
         /// The mouse input used to rotate by a scaled amount along or about the x- and y-axes.
@@ -464,7 +464,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to translate or rotate by a scaled amount along or about the z-axis.")]
-        XRInputValueReader<Vector2> m_MouseScrollInput;
+        XRInputValueReader<Vector2> m_MouseScrollInput = new XRInputValueReader<Vector2>("Mouse Scroll");
 
         /// <summary>
         /// The input used to translate or rotate by a scaled amount along or about the z-axis.
@@ -480,7 +480,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Grip control of the manipulated controller device(s).")]
-        XRInputButtonReader m_GripInput;
+        XRInputButtonReader m_GripInput = new XRInputButtonReader("Grip");
 
         /// <summary>
         /// The input used to control the Grip control of the manipulated controller device(s).
@@ -493,7 +493,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Trigger control of the manipulated controller device(s).")]
-        XRInputButtonReader m_TriggerInput;
+        XRInputButtonReader m_TriggerInput = new XRInputButtonReader("Trigger");
 
         /// <summary>
         /// The input used to control the Trigger control of the manipulated controller device(s).
@@ -506,7 +506,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the PrimaryButton control of the manipulated controller device(s).")]
-        XRInputButtonReader m_PrimaryButtonInput;
+        XRInputButtonReader m_PrimaryButtonInput = new XRInputButtonReader("Primary Button");
 
         /// <summary>
         /// The input used to control the PrimaryButton control of the manipulated controller device(s).
@@ -519,7 +519,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the SecondaryButton control of the manipulated controller device(s).")]
-        XRInputButtonReader m_SecondaryButtonInput;
+        XRInputButtonReader m_SecondaryButtonInput = new XRInputButtonReader("Secondary Button");
 
         /// <summary>
         /// The input used to control the SecondaryButton control of the manipulated controller device(s).
@@ -532,7 +532,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Menu control of the manipulated controller device(s).")]
-        XRInputButtonReader m_MenuInput;
+        XRInputButtonReader m_MenuInput = new XRInputButtonReader("Menu");
 
         /// <summary>
         /// The input used to control the Menu control of the manipulated controller device(s).
@@ -545,7 +545,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Primary2DAxisClick control of the manipulated controller device(s).")]
-        XRInputButtonReader m_Primary2DAxisClickInput;
+        XRInputButtonReader m_Primary2DAxisClickInput = new XRInputButtonReader("Primary 2D Axis Click");
 
         /// <summary>
         /// The input used to control the Primary2DAxisClick control of the manipulated controller device(s).
@@ -558,7 +558,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Secondary2DAxisClick control of the manipulated controller device(s).")]
-        XRInputButtonReader m_Secondary2DAxisClickInput;
+        XRInputButtonReader m_Secondary2DAxisClickInput = new XRInputButtonReader("Secondary 2D Axis Click");
 
         /// <summary>
         /// The input used to control the Secondary2DAxisClick control of the manipulated controller device(s).
@@ -571,7 +571,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Primary2DAxisTouch control of the manipulated controller device(s).")]
-        XRInputButtonReader m_Primary2DAxisTouchInput;
+        XRInputButtonReader m_Primary2DAxisTouchInput = new XRInputButtonReader("Primary 2D Axis Touch");
 
         /// <summary>
         /// The input used to control the Primary2DAxisTouch control of the manipulated controller device(s).
@@ -584,7 +584,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the Secondary2DAxisTouch control of the manipulated controller device(s).")]
-        XRInputButtonReader m_Secondary2DAxisTouchInput;
+        XRInputButtonReader m_Secondary2DAxisTouchInput = new XRInputButtonReader("Secondary 2D Axis Touch");
 
         /// <summary>
         /// The input used to control the Secondary2DAxisTouch control of the manipulated controller device(s).
@@ -597,7 +597,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the PrimaryTouch control of the manipulated controller device(s).")]
-        XRInputButtonReader m_PrimaryTouchInput;
+        XRInputButtonReader m_PrimaryTouchInput = new XRInputButtonReader("Primary Touch");
 
         /// <summary>
         /// The input used to control the PrimaryTouch control of the manipulated controller device(s).
@@ -610,7 +610,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the SecondaryTouch control of the manipulated controller device(s).")]
-        XRInputButtonReader m_SecondaryTouchInput;
+        XRInputButtonReader m_SecondaryTouchInput = new XRInputButtonReader("Secondary Touch");
 
         /// <summary>
         /// The input used to control the SecondaryTouch control of the manipulated controller device(s).
@@ -623,7 +623,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to constrain the translation or rotation to the x-axis when moving the mouse or resetting. May be combined with another axis constraint to constrain to a plane.")]
-        XRInputButtonReader m_XConstraintInput;
+        XRInputButtonReader m_XConstraintInput = new XRInputButtonReader("X Constraint");
 
         /// <summary>
         /// The input used to constrain the translation or rotation to the x-axis when moving the mouse or resetting.
@@ -639,7 +639,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to constrain the translation or rotation to the y-axis when moving the mouse or resetting. May be combined with another axis constraint to constrain to a plane.")]
-        XRInputButtonReader m_YConstraintInput;
+        XRInputButtonReader m_YConstraintInput = new XRInputButtonReader("Y Constraint");
 
         /// <summary>
         /// The input used to constrain the translation or rotation to the y-axis when moving the mouse or resetting.
@@ -655,7 +655,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to constrain the translation or rotation to the z-axis when moving the mouse or resetting. May be combined with another axis constraint to constrain to a plane.")]
-        XRInputButtonReader m_ZConstraintInput;
+        XRInputButtonReader m_ZConstraintInput = new XRInputButtonReader("Z Constraint");
 
         /// <summary>
         /// The input used to constrain the translation or rotation to the z-axis when moving the mouse or resetting.
@@ -671,7 +671,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to cause the manipulated device(s) to reset position or rotation (depending on the effective manipulation mode).")]
-        XRInputButtonReader m_ResetInput;
+        XRInputButtonReader m_ResetInput = new XRInputButtonReader("Reset");
 
         /// <summary>
         /// The input used to cause the manipulated device(s) to reset position or rotation
@@ -688,7 +688,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to control the value of one or more 2D Axis controls on the manipulated controller device(s).")]
-        XRInputValueReader<Vector2> m_Axis2DInput;
+        XRInputValueReader<Vector2> m_Axis2DInput = new XRInputValueReader<Vector2>("Axis 2D");
 
         /// <summary>
         /// The input used to control the value of one or more 2D Axis controls on the manipulated controller device(s).
@@ -704,7 +704,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle enable manipulation of the Primary2DAxis of the controllers when pressed.")]
-        XRInputButtonReader m_TogglePrimary2DAxisTargetInput;
+        XRInputButtonReader m_TogglePrimary2DAxisTargetInput = new XRInputButtonReader("Toggle Primary 2D Axis Target");
 
         /// <summary>
         /// The input used to toggle enable manipulation of the <see cref="Axis2DTargets.Primary2DAxis"/> of the controllers when pressed.
@@ -719,7 +719,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle enable manipulation of the Secondary2DAxis of the controllers when pressed.")]
-        XRInputButtonReader m_ToggleSecondary2DAxisTargetInput;
+        XRInputButtonReader m_ToggleSecondary2DAxisTargetInput = new XRInputButtonReader("Toggle Secondary 2D Axis Target");
 
         /// <summary>
         /// The input used to toggle enable manipulation of the <see cref="Axis2DTargets.Secondary2DAxis"/> of the controllers when pressed.
@@ -733,7 +733,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to cycle the quick-action for controller inputs or hand expressions.")]
-        XRInputButtonReader m_CycleQuickActionInput;
+        XRInputButtonReader m_CycleQuickActionInput = new XRInputButtonReader("Cycle Quick Action");
 
         /// <summary>
         /// The input used to cycle the quick-action for controller inputs or hand expressions.
@@ -747,7 +747,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to perform the currently active quick-action controller input or hand expression.")]
-        XRInputButtonReader m_TogglePerformQuickActionInput;
+        XRInputButtonReader m_TogglePerformQuickActionInput = new XRInputButtonReader("Toggle Perform Quick Action");
 
         /// <summary>
         /// The input used to perform the currently active quick-action controller input or hand expression.
@@ -761,7 +761,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle manipulation of only the head pose.")]
-        XRInputButtonReader m_ToggleManipulateHeadInput;
+        XRInputButtonReader m_ToggleManipulateHeadInput = new XRInputButtonReader("Toggle Manipulate Head");
 
         /// <summary>
         /// The input used to toggle manipulation of only the head pose.
@@ -774,7 +774,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input used to toggle point-and-click select. This input is interpreted as a trigger press when over UI objects, and otherwise a grip press.")]
-        XRInputButtonReader m_MouseClickInput;
+        XRInputButtonReader m_MouseClickInput = new XRInputButtonReader("Mouse Click");
 
         /// <summary>
         /// The input used to toggle point-and-click select.
@@ -791,7 +791,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         [SerializeField]
         [Tooltip("The input that represents the current screen-space position of the mouse in pixels.")]
-        XRInputValueReader<Vector2> m_MousePointInput;
+        XRInputValueReader<Vector2> m_MousePointInput = new XRInputValueReader<Vector2>("Mouse Point");
 
         /// <summary>
         /// The input that represents the current screen-space position of the mouse in pixels.
@@ -1411,6 +1411,13 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            RefreshSceneReferences();
+        }
+
+        // Finds the camera, XR Origin, and devices again, and resets the simulated device poses if the XR Origin
+        // was destroyed or replaced.
+        void RefreshSceneReferences()
+        {
             XRSimulatorUtility.FindCameraTransform(ref m_CachedCamera, ref m_CameraTransform);
 
             ComponentLocatorUtility<XRInputModalityManager>.TryFindComponent(out m_InputModalityManager);
@@ -1419,8 +1426,17 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
             RestoreXRSimulationOffsets();
 #endif
 
+            var previousXROrigin = m_XROrigin;
             ComponentLocatorUtility<XROrigin>.TryFindComponent(out m_XROrigin);
             ResolveCameraFallback();
+
+#if ENABLE_VR || UNITY_GAMECORE
+            // The simulated device poses are relative to the XR Origin. If it was destroyed or replaced,
+            // reset the poses so the camera starts at the new XR Origin instead of keeping the previous offset.
+            // A destroyed XR Origin compares equal to null, so check for that separately from a replaced one.
+            if (previousXROrigin is not null && (previousXROrigin == null || m_XROrigin != previousXROrigin))
+                ResetDevicePoses();
+#endif
 
             m_CanUsePointAndClickControllers = FindLeftRightControllers();
             m_CanUsePointAndClickHands = FindLeftRightHands();
@@ -1443,6 +1459,26 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
         }
 
 #if ENABLE_VR || UNITY_GAMECORE
+        void ResetDevicePoses()
+        {
+            m_HMDState.Reset();
+            m_CenterEyeEuler = Vector3.zero;
+
+            m_LeftControllerState.devicePosition = XRSimulatorUtility.leftDeviceDefaultInitialPosition;
+            m_LeftControllerState.deviceRotation = Quaternion.identity;
+            m_LeftControllerEuler = Vector3.zero;
+            m_RightControllerState.devicePosition = XRSimulatorUtility.rightDeviceDefaultInitialPosition;
+            m_RightControllerState.deviceRotation = Quaternion.identity;
+            m_RightControllerEuler = Vector3.zero;
+
+            m_LeftHandState.position = XRSimulatorUtility.leftDeviceDefaultInitialPosition;
+            m_LeftHandState.rotation = Quaternion.identity;
+            m_LeftHandState.euler = Vector3.zero;
+            m_RightHandState.position = XRSimulatorUtility.rightDeviceDefaultInitialPosition;
+            m_RightHandState.rotation = Quaternion.identity;
+            m_RightHandState.euler = Vector3.zero;
+        }
+
         void OffsetAllDevicePositions(Vector3 offset)
         {
             m_HMDState.centerEyePosition += offset;
@@ -1528,6 +1564,10 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
         /// </summary>
         protected virtual void Update()
         {
+            // The XR Origin can also be destroyed outside of a scene load, for example when a project respawns it.
+            if (m_XROrigin is not null && m_XROrigin == null)
+                RefreshSceneReferences();
+
 #if ENABLE_VR || UNITY_GAMECORE
             PreprocessSimulatorState();
 #endif
@@ -2713,9 +2753,9 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
 
             if (uiRaycastResult.isValid)
             {
-                // Screen-space UI hits will have a distance of 0
+                // Only aim at world space UI, not screen space UI.
                 hitPosition = uiRaycastResult.worldPosition;
-                if (uiRaycastResult.distance > 0f)
+                if (uiRaycastResult.distance > 0f && !IsScreenSpaceCanvas(uiRaycastResult.gameObject))
                 {
                     hitType = HitType.WorldUI;
                     m_PreviousRaycastHitDistance = uiRaycastResult.distance;
@@ -2729,6 +2769,15 @@ namespace UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation
             hitPosition = default;
             hitType = HitType.None;
             return false;
+        }
+
+        static bool IsScreenSpaceCanvas(GameObject hitObject)
+        {
+            if (hitObject == null)
+                return false;
+
+            var canvas = hitObject.GetComponentInParent<Canvas>();
+            return canvas != null && canvas.renderMode != RenderMode.WorldSpace;
         }
 
         bool FindUIInputModule()

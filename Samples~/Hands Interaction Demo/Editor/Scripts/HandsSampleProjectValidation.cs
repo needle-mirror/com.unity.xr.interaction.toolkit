@@ -1,3 +1,7 @@
+#if OPENXR_7_0_0_PRE_1_OR_NEWER && XR_HANDS_7_0_0_PRE_1_OR_NEWER
+#define XR_HAND_DEVICE_MICROGESTURES_AVAILABLE
+#endif
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,6 +15,15 @@ using UnityEditor.XR.Interaction.Toolkit.ProjectValidation;
 using UnityEngine;
 #if UNITY_6000_5_OR_NEWER
 using Unity.Scripting.LifecycleManagement;
+#endif
+#if OPENXR_1_0_0_OR_NEWER && XR_HANDS_1_1_0_OR_NEWER
+using UnityEditor.XR.Management.Metadata;
+using UnityEngine.XR.Hands.OpenXR;
+using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
+#endif
+#if XR_HAND_DEVICE_MICROGESTURES_AVAILABLE
+using UnityEngine.XR.OpenXR.Features.Interactions;
 #endif
 
 namespace UnityEditor.XR.Interaction.Toolkit.Samples.Hands.Editor
@@ -43,6 +56,10 @@ namespace UnityEditor.XR.Interaction.Toolkit.Samples.Hands.Editor
 
         static readonly BuildTargetGroup[] s_BuildTargetGroups =
             ((BuildTargetGroup[])Enum.GetValues(typeof(BuildTargetGroup))).Distinct().ToArray();
+
+#if OPENXR_1_0_0_OR_NEWER && XR_HANDS_1_1_0_OR_NEWER
+        static readonly BuildTargetGroup[] k_OpenXRBuildTargetGroups = { BuildTargetGroup.Standalone, BuildTargetGroup.Android };
+#endif
 
         static readonly List<BuildValidationRule> s_BuildValidationRules = new List<BuildValidationRule>
         {
@@ -144,10 +161,63 @@ namespace UnityEditor.XR.Interaction.Toolkit.Samples.Hands.Editor
                 BuildValidator.AddRules(buildTargetGroup, s_BuildValidationRules);
             }
 
+#if OPENXR_1_0_0_OR_NEWER && XR_HANDS_1_1_0_OR_NEWER
+            foreach (var buildTargetGroup in k_OpenXRBuildTargetGroups)
+            {
+                BuildValidator.AddRules(buildTargetGroup, new[]
+                {
+                    CreateEnableOpenXRFeatureRule<HandTracking>(buildTargetGroup, "Hand Tracking Subsystem", "hand tracking"),
+#if XR_HAND_DEVICE_MICROGESTURES_AVAILABLE
+                    CreateEnableOpenXRFeatureRule<HandInteractionProfileMicrogestures>(buildTargetGroup, "Hand Interaction Profile Microgestures", "microgestures"),
+#endif
+                });
+            }
+
+#endif
             // Delay evaluating conditions for issues to give time for Package Manager and UPM cache to fully initialize.
             EditorApplication.delayCall += ShowWindowIfIssuesExist;
         }
 
+#if OPENXR_1_0_0_OR_NEWER && XR_HANDS_1_1_0_OR_NEWER
+        static BuildValidationRule CreateEnableOpenXRFeatureRule<TFeature>(BuildTargetGroup buildTargetGroup, string featureDisplayName, string sampleUsage)
+            where TFeature : OpenXRFeature
+        {
+            return new BuildValidationRule
+            {
+                IsRuleEnabled = () => XRPackageMetadataStore.IsLoaderAssigned(typeof(OpenXRLoader).FullName, buildTargetGroup),
+                Message = $"[{k_SampleDisplayName}] {featureDisplayName} OpenXR feature must be enabled to use {sampleUsage} in this sample.",
+                Category = k_Category,
+                CheckPredicate = () =>
+                {
+                    var feature = GetOpenXRFeature<TFeature>(buildTargetGroup);
+                    return feature != null && feature.enabled;
+                },
+                FixIt = () =>
+                {
+                    var feature = GetOpenXRFeature<TFeature>(buildTargetGroup);
+                    if (feature == null)
+                    {
+                        Debug.LogWarning($"[{k_SampleDisplayName}] Couldn't find the {featureDisplayName} OpenXR feature for the {buildTargetGroup} build target; aborting project validation rule.");
+                        return;
+                    }
+
+                    feature.enabled = true;
+                    EditorUtility.SetDirty(feature);
+                },
+                FixItMessage = $"Enable the {featureDisplayName} feature.",
+                FixItAutomatic = true,
+                Error = false,
+            };
+        }
+
+        static TFeature GetOpenXRFeature<TFeature>(BuildTargetGroup buildTargetGroup)
+            where TFeature : OpenXRFeature
+        {
+            var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(buildTargetGroup);
+            return settings != null ? settings.GetFeature<TFeature>() : null;
+        }
+
+#endif
         static void ShowWindowIfIssuesExist()
         {
             foreach (var validation in s_BuildValidationRules)

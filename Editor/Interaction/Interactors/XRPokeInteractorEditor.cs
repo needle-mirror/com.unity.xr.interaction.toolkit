@@ -7,7 +7,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
     /// Custom editor for an <see cref="XRPokeInteractor"/>.
     /// </summary>
     [CustomEditor(typeof(XRPokeInteractor), true), CanEditMultipleObjects]
-    public class XRPokeInteractorEditor : XRBaseInteractorEditor
+    public partial class XRPokeInteractorEditor : XRBaseInteractorEditor
     {
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.pokeDepth"/>.</summary>
         protected SerializedProperty m_PokeDepth;
@@ -25,8 +25,8 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
         protected SerializedProperty m_PhysicsTriggerInteraction;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.snapVolumeInteraction"/>.</summary>
         protected SerializedProperty m_SnapVolumeInteraction;
-        /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.uiDocumentTriggerInteraction"/>.</summary>
-        protected SerializedProperty m_UIDocumentTriggerInteraction;
+        /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.uiToolkitTriggerInteraction"/>.</summary>
+        protected SerializedProperty m_UIToolkitTriggerInteraction;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.requirePokeFilter"/>.</summary>
         protected SerializedProperty m_RequirePokeFilter;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="XRPokeInteractor.enableUIInteraction"/>.</summary>
@@ -43,7 +43,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
         /// <summary>
         /// Contents of GUI elements used by this editor.
         /// </summary>
-        protected static class Contents
+        protected static partial class Contents
         {
             /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.pokeDepth"/>.</summary>
             public static readonly GUIContent pokeDepth = EditorGUIUtility.TrTextContent("Poke Depth", "The depth threshold within which an interaction can begin to be evaluated as a poke.");
@@ -61,8 +61,8 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
             public static readonly GUIContent physicsTriggerInteraction = EditorGUIUtility.TrTextContent("Physics Trigger Interaction", "Determines whether the poke sphere overlap and cast will hit triggers. Use Global refers to the Queries Hit Triggers setting in Physics Project Settings.");
             /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.snapVolumeInteraction"/>.</summary>
             public static readonly GUIContent snapVolumeInteraction = EditorGUIUtility.TrTextContent("Snap Volume Interaction", "Whether physics cast should include or ignore hits on trigger colliders that are snap volume colliders, even if the physics cast is set to ignore triggers.");
-            /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.uiDocumentTriggerInteraction"/>.</summary>
-            public static readonly GUIContent uiDocumentTriggerInteraction = EditorGUIUtility.TrTextContent("UI Document Trigger Interaction", "Whether physics cast should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer), even if the physics cast is set to ignore triggers.");
+            /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.uiToolkitTriggerInteraction"/>.</summary>
+            public static readonly GUIContent uiToolkitTriggerInteraction = EditorGUIUtility.TrTextContent("UI Toolkit Trigger Interaction", "Whether physics cast should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer), even if the physics cast is set to ignore triggers.");
             /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.requirePokeFilter"/>.</summary>
             public static readonly GUIContent requirePokeFilter = EditorGUIUtility.TrTextContent("Require Poke Filter", "Denotes whether or not valid targets will only include objects with a poke filter.");
             /// <summary><see cref="GUIContent"/> for <see cref="XRPokeInteractor.enableUIInteraction"/>.</summary>
@@ -88,7 +88,10 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
             m_PhysicsLayerMask = serializedObject.FindProperty("m_PhysicsLayerMask");
             m_PhysicsTriggerInteraction = serializedObject.FindProperty("m_PhysicsTriggerInteraction");
             m_SnapVolumeInteraction = serializedObject.FindProperty("m_SnapVolumeInteraction");
-            m_UIDocumentTriggerInteraction = serializedObject.FindProperty("m_UIDocumentTriggerInteraction");
+            m_UIToolkitTriggerInteraction = serializedObject.FindProperty("m_UIToolkitTriggerInteraction");
+#pragma warning disable CS0618 // Type or member is obsolete -- For backwards compatibility with existing projects
+            m_UIDocumentTriggerInteraction = m_UIToolkitTriggerInteraction;
+#pragma warning restore CS0618
             m_RequirePokeFilter = serializedObject.FindProperty("m_RequirePokeFilter");
             m_EnableUIInteraction = serializedObject.FindProperty("m_EnableUIInteraction");
             m_ClickUIOnDown = serializedObject.FindProperty("m_ClickUIOnDown");
@@ -124,7 +127,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors
             EditorGUILayout.PropertyField(m_PhysicsLayerMask, Contents.physicsLayerMask);
             EditorGUILayout.PropertyField(m_PhysicsTriggerInteraction, Contents.physicsTriggerInteraction);
             EditorGUILayout.PropertyField(m_SnapVolumeInteraction, Contents.snapVolumeInteraction);
-            EditorGUILayout.PropertyField(m_UIDocumentTriggerInteraction, Contents.uiDocumentTriggerInteraction);
+            EditorGUILayout.PropertyField(m_UIToolkitTriggerInteraction, Contents.uiToolkitTriggerInteraction);
             EditorGUILayout.PropertyField(m_RequirePokeFilter, Contents.requirePokeFilter);
         }
 

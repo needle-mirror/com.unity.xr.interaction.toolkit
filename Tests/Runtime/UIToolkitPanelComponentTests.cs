@@ -1,7 +1,11 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 // Same gate as the PanelRenderer support in the runtime (XRUIToolkitHandler.cs, XRUIToolkitManager.cs),
 // so these tests compile in exactly when the code they exercise does. UIELEMENTS_MODULE_PRESENT comes
-// from a versionDefine in this assembly's asmdef.
-#if UIELEMENTS_MODULE_PRESENT && UNITY_6000_5_OR_NEWER
+// from a versionDefine in this assembly's asmdef. UIELEMENTS_CONTROLS_AVAILABLE is also required because
+// the test content is built from Button, ScrollView, and Label.
+#if UIELEMENTS_MODULE_PRESENT && UIELEMENTS_CONTROLS_AVAILABLE && UNITY_6000_5_OR_NEWER
 #define UITOOLKIT_PANEL_RENDERER_ENABLED
 #endif
 
@@ -74,6 +78,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             public Button button;
             public ScrollView scrollView;
             public int clickCount;
+            public PanelRenderer.VersionedUIReloadCallback reloadCallback;
+            public Action clickHandler;
         }
 
         struct HoverRecord
@@ -90,6 +96,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
         readonly List<Object> m_CreatedAssets = new List<Object>();
         readonly List<HoverRecord> m_Hovers = new List<HoverRecord>();
+        readonly List<TestPanel> m_Panels = new List<TestPanel>();
         XRInteractionManager m_Manager;
         XRUIToolkitManager m_ToolkitManager;
 
@@ -112,6 +119,9 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         [TearDown]
         public void TearDown()
         {
+            ReleasePanels();
+            m_Hovers.Clear();
+
             TestUtilities.ResetXRIRuntimeSettings();
             TestUtilities.DestroyAllSceneObjects();
             XRUIToolkitHandler.Clear();
@@ -202,6 +212,66 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
                 $"{(deactivateGameObject ? "Deactivating the GameObject of" : "Disabling")} a hovered {panelType} should raise uiHoverExited.");
         }
 
+        [UnityTest]
+        public IEnumerator DisablingPokeHoveredPanelEndsUIHover(
+            [Values] PanelType panelType,
+            [Values] PanelColliders colliderUpdateMode,
+            [Values] bool deactivateGameObject)
+        {
+            var panel = CreatePanel(panelType, colliderUpdateMode);
+            var poke = TestUtilities.CreatePokeInteractor();
+            TestUtilities.ParkOutOfReach(poke.transform);
+            poke.uiHoverEntered.AddListener(args => Record(true, poke, args));
+            poke.uiHoverExited.AddListener(args => Record(false, poke, args));
+            yield return WaitForPanel(panel);
+
+            // Place the poke just in front of the button, within hover range.
+            var target = TestUtilities.ElementCenterWorld(panel.button) - panel.host.transform.forward * 0.005f;
+            poke.transform.position += target - poke.GetAttachTransform(null).position;
+            yield return TestUtilities.WaitFrames(2);
+            Assert.That(HoversFor(poke, panel, true), Is.Not.Empty, "Precondition: the poke should hover the button.");
+
+            if (deactivateGameObject)
+                panel.host.SetActive(false);
+            else
+                SetPanelComponentEnabled(panel, false);
+
+            // An exception here, such as from a destroyed collider or from picking a disabled panel, fails the test.
+            yield return null;
+
+            Assert.That(HoversFor(poke, panel, false), Is.Not.Empty, "Disabling the hovered panel should raise uiHoverExited, so the UI pointer state is reset.");
+        }
+
+#if UNITY_7000_0_a8_OR_NEWER
+        // The XR UI Toolkit Manager only removes a panel's collider when it gets collider events (Unity 7000.0a8 or newer).
+        [UnityTest]
+        public IEnumerator DisablingPokeHoveredUIDocumentRemovesItsGeneratedCollider([Values] bool deactivateGameObject)
+        {
+            // A UIDocument destroys its generated collider when disabled (a PanelRenderer keeps it).
+            var panel = CreatePanel(PanelType.UIDocument, PanelColliders.MatchBoundingBox);
+            var poke = TestUtilities.CreatePokeInteractor();
+            TestUtilities.ParkOutOfReach(poke.transform);
+            yield return WaitForPanel(panel);
+
+            // Place the poke just in front of the button, within hover range.
+            var target = TestUtilities.ElementCenterWorld(panel.button) - panel.host.transform.forward * 0.005f;
+            poke.transform.position += target - poke.GetAttachTransform(null).position;
+            yield return null;
+            Assert.That(poke.hasHover, Is.True, "Precondition: the poke should hover the panel.");
+
+            if (deactivateGameObject)
+                panel.host.SetActive(false);
+            else
+                SetPanelComponentEnabled(panel, false);
+
+            yield return null;
+
+            Assert.That(poke.hasHover, Is.False, "Disabling the hovered UIDocument should end the poke hover.");
+            Assert.That(panel.interactable.colliders.TrueForAll(collider => collider != null), Is.True,
+                "Disabling the UIDocument should not leave its destroyed collider registered with the interactable.");
+        }
+#endif
+
         // ---------------------------------------------------------------------------------------------
         // Clicks
         // ---------------------------------------------------------------------------------------------
@@ -272,6 +342,62 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             TestUtilities.ParkOutOfReach(poke.transform);
             yield return TestUtilities.PokeTestElement(poke, panel.host.transform, panel.button);
             Assert.That(panel.clickCount, Is.EqualTo(1), $"Poking a {panelType} button after re-enabling the panel component should click it once.");
+        }
+
+        [UnityTest]
+        public IEnumerator PokeFilterRecoversWhenDynamicColliderIsCreatedAfterStart([Values] PanelType panelType)
+        {
+            // The panel component starts disabled, so it has not created its collider when the poke filter starts.
+            var panel = CreatePanel(panelType, PanelColliders.MatchBoundingBox, panelComponentEnabled: false);
+            var pokeFilter = panel.host.GetComponent<XRPokeFilter>();
+            yield return null;
+
+            Assert.That(panel.host.GetComponentInChildren<Collider>(), Is.Null, "Precondition: the panel should not have a collider yet.");
+            Assert.That(pokeFilter.enabled, Is.True);
+            Assert.That(pokeFilter.canProcess, Is.False, "The poke filter cannot process without a collider.");
+
+            SetPanelComponentEnabled(panel, true);
+            RebuildUIDocumentContent(panel);
+            yield return WaitForPanel(panel);
+
+            Assert.That(pokeFilter.enabled, Is.True);
+            Assert.That(pokeFilter.canProcess, Is.True, "The poke filter should recover once the panel creates its collider.");
+
+            // The poke interactor requires a poke filter, so this click goes through the recovered filter.
+            var poke = TestUtilities.CreatePokeInteractor();
+            TestUtilities.ParkOutOfReach(poke.transform);
+            yield return TestUtilities.PokeTestElement(poke, panel.host.transform, panel.button);
+            Assert.That(panel.clickCount, Is.EqualTo(1), $"Poking a {panelType} button whose collider was created after the poke filter started should click it once.");
+        }
+
+        [UnityTest]
+        public IEnumerator PokeFilterStaysDisabledByUserWhenPanelComponentReenabled(
+            [Values] PanelType panelType,
+            [Values] PanelColliders colliderUpdateMode)
+        {
+            var panel = CreatePanel(panelType, colliderUpdateMode);
+            var pokeFilter = panel.host.GetComponent<XRPokeFilter>();
+            yield return WaitForPanel(panel);
+
+            pokeFilter.enabled = false;
+
+            // Re-enabling the panel component can recreate its collider, which raises collidersChanged.
+            SetPanelComponentEnabled(panel, false);
+            yield return null;
+            SetPanelComponentEnabled(panel, true);
+            RebuildUIDocumentContent(panel);
+            yield return WaitForPanel(panel);
+
+            Assert.That(pokeFilter.enabled, Is.False, $"A poke filter disabled by the user should stay disabled after the {panelType} ({colliderUpdateMode}) is re-enabled.");
+
+            // Re-enabled by the user, the filter processes pokes again.
+            pokeFilter.enabled = true;
+            Assert.That(pokeFilter.canProcess, Is.True);
+
+            var poke = TestUtilities.CreatePokeInteractor();
+            TestUtilities.ParkOutOfReach(poke.transform);
+            yield return TestUtilities.PokeTestElement(poke, panel.host.transform, panel.button);
+            Assert.That(panel.clickCount, Is.EqualTo(1), $"Poking a {panelType} button ({colliderUpdateMode}) after re-enabling the poke filter should click it once.");
         }
 
         [UnityTest]
@@ -355,19 +481,23 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             var rendererTrigger = CreateBarePanelTrigger(PanelType.PanelRenderer);
             var plainTrigger = TestUtilities.CreateGOBoxCollider(new GameObject("Plain Trigger"));
 
-            Assert.That(XRUIToolkitHandler.HasPanelComponent(documentTrigger), Is.True);
-            Assert.That(XRUIToolkitHandler.HasPanelComponent(rendererTrigger), Is.True);
-            Assert.That(XRUIToolkitHandler.HasPanelComponent(plainTrigger), Is.False);
+            Assert.That(XRUIToolkitHandler.HasPanelComponent(documentTrigger.gameObject), Is.True);
+            Assert.That(XRUIToolkitHandler.HasPanelComponent(rendererTrigger.gameObject), Is.True);
+            Assert.That(XRUIToolkitHandler.HasPanelComponent(plainTrigger.gameObject), Is.False);
 
             Assert.That(XRUIToolkitHandler.IsValidUIToolkitInteraction(new List<Collider> { rendererTrigger }), Is.True);
             Assert.That(XRUIToolkitHandler.IsValidUIToolkitInteraction(new List<Collider> { plainTrigger, rendererTrigger }), Is.False,
                 "Only the first collider in the list is checked.");
+
+            Object.DestroyImmediate(rendererTrigger);
+            Assert.That(XRUIToolkitHandler.IsValidUIToolkitInteraction(new List<Collider> { rendererTrigger }), Is.False,
+                "A destroyed collider is not a valid UI Toolkit interaction.");
         }
 
         [Test]
         public void TriggerFilterTreatsPanelRendererLikeUIDocument(
             [Values] bool baseQueryIncludesTriggers,
-            [Values] bool allowUIDocumentTriggers)
+            [Values] bool allowUIToolkitTriggers)
         {
             var documentTrigger = CreateBarePanelTrigger(PanelType.UIDocument);
             var rendererTrigger = CreateBarePanelTrigger(PanelType.PanelRenderer);
@@ -376,13 +506,13 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             var colliders = new Collider[] { documentTrigger, rendererTrigger, plainTrigger };
             var count = TriggerColliderFilterUtility.FilterTriggerColliders(
                 m_Manager, colliders, colliders.Length, baseQueryIncludesTriggers,
-                allowSnapVolumeTriggers: false, allowUIDocumentTriggers: allowUIDocumentTriggers);
+                allowSnapVolumeTriggers: false, allowUIToolkitTriggers: allowUIToolkitTriggers);
             var remaining = colliders.Take(count).ToList();
 
-            // A UI Toolkit panel trigger is kept when UI Document triggers are allowed. A plain trigger is only
+            // A UI Toolkit panel trigger is kept when UI Toolkit panel triggers are allowed. A plain trigger is only
             // kept when the base query already includes triggers.
-            Assert.That(remaining.Contains(documentTrigger), Is.EqualTo(allowUIDocumentTriggers), "UIDocument trigger");
-            Assert.That(remaining.Contains(rendererTrigger), Is.EqualTo(allowUIDocumentTriggers), "PanelRenderer trigger");
+            Assert.That(remaining.Contains(documentTrigger), Is.EqualTo(allowUIToolkitTriggers), "UIDocument trigger");
+            Assert.That(remaining.Contains(rendererTrigger), Is.EqualTo(allowUIToolkitTriggers), "PanelRenderer trigger");
             Assert.That(remaining.Contains(plainTrigger), Is.EqualTo(baseQueryIncludesTriggers), "Plain trigger");
         }
 
@@ -394,17 +524,27 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
             Assert.That(hitData.TryGetPanelComponent(out var panelComponent), Is.True);
             Assert.That(panelComponent, Is.SameAs(trigger.GetComponent<IPanelComponent>()));
+        }
 
-            // TryGetUIDocument only succeeds for a UIDocument host.
-            Assert.That(hitData.TryGetUIDocument(out var document), Is.EqualTo(panelType == PanelType.UIDocument));
-            Assert.That(document, panelType == PanelType.UIDocument ? Is.SameAs(trigger.GetComponent<UIDocument>()) : Is.Null);
+        [Test]
+        public void PointerHitDataTreatsDestroyedPanelComponentAsMissing([Values] PanelType panelType)
+        {
+            var trigger = CreateBarePanelTrigger(panelType);
+            var destroyedPanelComponent = trigger.GetComponent<IPanelComponent>();
+            Object.DestroyImmediate(trigger.gameObject);
+
+            // UI Toolkit can still report a hit on a panel component destroyed since its last pointer update.
+            var hitData = new PointerHitData { hitPanelComponent = destroyedPanelComponent };
+
+            Assert.That(hitData.TryGetPanelComponent(out var panelComponent), Is.False);
+            Assert.That(panelComponent, Is.Null);
         }
 
         // ---------------------------------------------------------------------------------------------
         // Helpers
         // ---------------------------------------------------------------------------------------------
 
-        TestPanel CreatePanel(PanelType panelType, PanelColliders colliderUpdateMode)
+        TestPanel CreatePanel(PanelType panelType, PanelColliders colliderUpdateMode, bool panelComponentEnabled = true)
         {
             var panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
             panelSettings.renderMode = PanelRenderMode.WorldSpace;
@@ -419,6 +559,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             m_CreatedAssets.Add(visualTree);
 
             var panel = new TestPanel { panelSettings = panelSettings };
+            m_Panels.Add(panel);
 
             // Build the host inactive so the interactable registers after the panel component exists,
             // matching a panel authored in a scene.
@@ -442,7 +583,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             if (panelType == PanelType.PanelRenderer)
             {
                 var panelRenderer = host.AddComponent<PanelRenderer>();
-                panelRenderer.RegisterUIReloadCallback(new PanelRenderer.VersionedUIReloadCallback((_, root, _) => BuildContent(panel, root)));
+                panel.reloadCallback = (_, root, _) => BuildContent(panel, root);
+                panelRenderer.RegisterUIReloadCallback(panel.reloadCallback);
                 panelComponent = panelRenderer;
             }
             else
@@ -463,6 +605,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             if (colliderUpdateMode == PanelColliders.KeepExisting)
                 pokeFilter.pokeCollider = host.GetComponent<BoxCollider>();
 
+            SetPanelComponentEnabled(panel, panelComponentEnabled);
             host.SetActive(true);
 
             if (panelComponent is UIDocument document)
@@ -471,11 +614,48 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             return panel;
         }
 
+        /// <summary>
+        /// Drops every reference the engine holds back to a test panel. UI Toolkit's pointer state keeps the
+        /// last hovered PanelRenderer and Button alive after the scene is destroyed, and both reach the
+        /// <see cref="TestPanel"/> (and through it the interactable) via the reload callback and the click
+        /// handler. Left in place they pin the test assembly and fail AssemblyLoadContext leak detection.
+        /// </summary>
+        void ReleasePanels()
+        {
+            foreach (var panel in m_Panels)
+            {
+                if (panel.reloadCallback != null && panel.panelComponent is PanelRenderer panelRenderer && panelRenderer != null)
+                    panelRenderer.UnregisterUIReloadCallback(panel.reloadCallback);
+
+                ReleaseButton(panel);
+                panel.root?.Clear();
+
+                panel.reloadCallback = null;
+                panel.clickHandler = null;
+                panel.host = null;
+                panel.panelComponent = null;
+                panel.interactable = null;
+                panel.panelSettings = null;
+                panel.root = null;
+                panel.button = null;
+                panel.scrollView = null;
+            }
+
+            m_Panels.Clear();
+        }
+
+        static void ReleaseButton(TestPanel panel)
+        {
+            if (panel.button != null && panel.clickHandler != null)
+                panel.button.clicked -= panel.clickHandler;
+        }
+
         static void BuildContent(TestPanel panel, VisualElement root)
         {
             if (root == null)
                 return;
 
+            ReleaseButton(panel);
             root.Clear();
             root.style.flexGrow = 1f;
             root.style.paddingLeft = 10f;
@@ -485,7 +665,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
             var button = new Button { name = k_ButtonName, text = "Button" };
             button.style.height = 80f;
-            button.clicked += () => panel.clickCount++;
+            panel.clickHandler ??= () => panel.clickCount++;
+            button.clicked += panel.clickHandler;
             root.Add(button);
 
             var scrollView = new ScrollView(ScrollViewMode.Vertical) { name = k_ScrollViewName };

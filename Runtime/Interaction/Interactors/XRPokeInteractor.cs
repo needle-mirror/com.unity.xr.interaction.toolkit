@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Unity.XR.CoreUtils;
 using Unity.XR.CoreUtils.Bindings.Variables;
 using UnityEngine.Scripting.APIUpdating;
+using UnityEngine.Serialization;
 using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -31,7 +32,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
     [MovedFrom("UnityEngine.XR.Interaction.Toolkit")]
     [AddComponentMenu("XR/Interactors/XR Poke Interactor", 11)]
     [HelpURL(XRHelpURLConstants.k_XRPokeInteractor)]
-    public class XRPokeInteractor : XRBaseInteractor, IUIHoverInteractor, IUIInteractorRegistrationHandler, IPokeStateDataProvider, IAttachPointVelocityProvider
+    public partial class XRPokeInteractor : XRBaseInteractor, IUIHoverInteractor, IUIInteractorRegistrationHandler, IPokeStateDataProvider, IAttachPointVelocityProvider
     {
         /// <summary>
         /// Sets whether physics queries hit Trigger colliders and include or ignore snap volume trigger colliders.
@@ -158,32 +159,33 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
             set => m_SnapVolumeInteraction = value;
         }
 
+        [FormerlySerializedAs("m_UIDocumentTriggerInteraction")]
         [SerializeField]
-        QueryUIDocumentInteraction m_UIDocumentTriggerInteraction = QueryUIDocumentInteraction.Collide;
+        QueryUIToolkitInteraction m_UIToolkitTriggerInteraction = QueryUIToolkitInteraction.Collide;
 
         /// <summary>
         /// Whether physics casts should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer),
         /// even if the physics cast is set to ignore triggers.
         /// If you are not using UI Toolkit, you should set this property
-        /// to <see cref="QueryUIDocumentInteraction.Ignore"/> to avoid the performance cost.
+        /// to <see cref="QueryUIToolkitInteraction.Ignore"/> to avoid the performance cost.
         /// </summary>
         /// <remarks>
-        /// When set to <see cref="QueryUIDocumentInteraction.Collide"/> when <see cref="physicsTriggerInteraction"/> is set to ignore trigger colliders
+        /// When set to <see cref="QueryUIToolkitInteraction.Collide"/> when <see cref="physicsTriggerInteraction"/> is set to ignore trigger colliders
         /// (when set to <see cref="QueryTriggerInteraction.Ignore"/> or when set to <see cref="QueryTriggerInteraction.UseGlobal"/>
         /// while <see cref="Physics.queriesHitTriggers"/> is <see langword="false"/>),
         /// the physics cast query will be modified to include trigger colliders, but then this behavior will ignore any trigger collider
         /// hits that are not UI Toolkit panels.
         /// <br />
-        /// When set to <see cref="QueryUIDocumentInteraction.Ignore"/> when <see cref="physicsTriggerInteraction"/> is set to hit trigger colliders
+        /// When set to <see cref="QueryUIToolkitInteraction.Ignore"/> when <see cref="physicsTriggerInteraction"/> is set to hit trigger colliders
         /// (when set to <see cref="QueryTriggerInteraction.Collide"/> or when set to <see cref="QueryTriggerInteraction.UseGlobal"/>
         /// while <see cref="Physics.queriesHitTriggers"/> is <see langword="true"/>),
         /// this behavior will ignore any trigger collider hits that are UI Toolkit panels.
         /// </remarks>
         /// <seealso cref="physicsTriggerInteraction"/>
-        public QueryUIDocumentInteraction uiDocumentTriggerInteraction
+        public QueryUIToolkitInteraction uiToolkitTriggerInteraction
         {
-            get => m_UIDocumentTriggerInteraction;
-            set => m_UIDocumentTriggerInteraction = value;
+            get => m_UIToolkitTriggerInteraction;
+            set => m_UIToolkitTriggerInteraction = value;
         }
 
         [SerializeField]
@@ -535,14 +537,14 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
             var manager = interactionManager;
 
             // Resolve trigger interaction: widen physics query to include triggers when
-            // UI document colliders need to be detected, then post-filter non-UI triggers.
+            // UI Toolkit panel colliders need to be detected, then post-filter non-UI triggers.
             var baseQueryHitsTriggers = m_PhysicsTriggerInteraction == QueryTriggerInteraction.Collide ||
                 (m_PhysicsTriggerInteraction == QueryTriggerInteraction.UseGlobal && Physics.queriesHitTriggers);
 
             var allowSnapVolumes = m_SnapVolumeInteraction == QuerySnapVolumeInteraction.Collide;
-            var allowUIDocuments = m_UIDocumentTriggerInteraction == QueryUIDocumentInteraction.Collide;
+            var allowUIToolkitPanels = m_UIToolkitTriggerInteraction == QueryUIToolkitInteraction.Collide;
 
-            var queryTriggerInteraction = (baseQueryHitsTriggers || allowSnapVolumes || allowUIDocuments)
+            var queryTriggerInteraction = (baseQueryHitsTriggers || allowSnapVolumes || allowUIToolkitPanels)
                 ? QueryTriggerInteraction.Collide
                 : QueryTriggerInteraction.Ignore;
 
@@ -557,7 +559,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
                 {
                     numberOfOverlaps = TriggerColliderFilterUtility.FilterTriggerColliders(
                         manager, m_OverlapSphereHits, numberOfOverlaps,
-                        baseQueryHitsTriggers, allowSnapVolumes, allowUIDocuments);
+                        baseQueryHitsTriggers, allowSnapVolumes, allowUIToolkitPanels);
                 }
 
                 for (var i = 0; i < numberOfOverlaps; ++i)
@@ -585,7 +587,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
                 {
                     numberOfOverlaps = TriggerColliderFilterUtility.FilterTriggerColliders(
                         manager, m_SphereCastHits, numberOfOverlaps,
-                        baseQueryHitsTriggers, allowSnapVolumes, allowUIDocuments);
+                        baseQueryHitsTriggers, allowSnapVolumes, allowUIToolkitPanels);
                 }
 
                 for (var i = 0; i < numberOfOverlaps; ++i)
@@ -893,7 +895,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
             base.OnHoverExited(args);
 
 #if UITOOLKIT_WORLDSPACE_ENABLED
-            if (args.interactableObject != null && canProcessUIToolkit && XRUIToolkitHandler.IsValidUIToolkitInteraction(args.interactableObject.colliders))
+            if (args.interactableObject != null && canProcessUIToolkit && XRUIToolkitHandler.HasPanelComponent(args.interactableObject.transform.gameObject))
             {
                 m_UIToolkitPokeHandler?.ResetPointerState();
             }

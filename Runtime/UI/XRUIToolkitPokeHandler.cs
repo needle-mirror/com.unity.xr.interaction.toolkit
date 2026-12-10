@@ -1,3 +1,6 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 #if UIELEMENTS_MODULE_PRESENT
 #if UNITY_6000_2_OR_NEWER
 #define UITOOLKIT_WORLDSPACE_ENABLED
@@ -55,7 +58,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
         }
 
         /// <summary>
-        /// Processes a poke interaction with a UI Toolkit document.
+        /// Processes a poke interaction with a UI Toolkit panel.
         /// </summary>
         /// <param name="hitCollider">The <see cref="Collider"/> being interacted with.</param>
         /// <param name="interactableTransform">The <see cref="Transform"/> being interacted with. This requires a <see cref="UIDocument"/> or <see cref="PanelRenderer"/> component.</param>
@@ -76,11 +79,18 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
             var panelTransform = panelComponent.gameObject.transform;
 #else
-            if (!interactableTransform.TryGetComponent(out UIDocument document))
+            if (!interactableTransform.TryGetComponent<UIDocument>(out var panelComponent))
                 return;
 
-            var panelTransform = document.transform;
+            var panelTransform = panelComponent.transform;
 #endif
+            // A disabled panel can keep its collider, so skip picking it and reset the pointer to end any UI hover or press on it.
+            if (!IsPanelComponentActive(panelComponent))
+            {
+                ResetPointerState();
+                return;
+            }
+
             var pokeTransform = m_Interactor.GetAttachTransform(null);
             var pokePoint = pokeTransform.position;
 
@@ -99,11 +109,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
             UpdateVisualizers(pokePoint, closestPoint, rayOrigin, panelNormal, panelTransform);
 
             // Perform pick to find hit element
-#if UITOOLKIT_PANEL_RENDERER_ENABLED
             var hitElement = PerformPick(panelComponent, rayOrigin, -panelNormal, m_Interactor.pokeWidth, useMultiPick);
-#else
-            var hitElement = PerformPick(document, rayOrigin, -panelNormal, m_Interactor.pokeWidth, useMultiPick);
-#endif
 
             if (hitElement != null)
             {
@@ -111,12 +117,14 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
                 // parent that is and use that instead. Otherwise, proceed with the VisualElement that was hit.
                 // These types will often contain an image child, and the poke should move the clickable element itself
                 // instead of just the image.
+#if UIELEMENTS_CONTROLS_AVAILABLE
                 if (hitElement is not Button && hitElement is not Toggle)
                 {
                     var ancestor = GetFirstAncestorOfType<Button, Toggle>(hitElement);
                     if (ancestor != null)
                         hitElement = ancestor;
                 }
+#endif
 
                 // Cache the physical hit data for use by interactables
                 XRUIToolkitHandler.UpdateInteractorHitData(m_Interactor, new InteractorHitData
@@ -124,11 +132,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
                     closestPoint = closestPoint,
                     interactorOrigin = pokePoint,
                     interactorDirection = panelNormal,
-#if UITOOLKIT_PANEL_RENDERER_ENABLED
                     hitPanelComponent = panelComponent
-#else
-                    hitDocument = document
-#endif
                 });
 
                 // Determine poke depth from filter if available
@@ -167,6 +171,32 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
         }
 
 #if UITOOLKIT_WORLDSPACE_ENABLED
+        /// <summary>
+        /// Whether the panel component is enabled and its GameObject is active, so it has a panel to pick from.
+        /// </summary>
+        /// <param name="panelComponent">The panel component to check.</param>
+        /// <returns>Returns <see langword="false"/> if the panel component is disabled or its GameObject is inactive.</returns>
+#if UITOOLKIT_PANEL_RENDERER_ENABLED
+        static bool IsPanelComponentActive(IPanelComponent panelComponent)
+        {
+            // UIDocument
+            if (panelComponent is Behaviour behaviour)
+                return behaviour.isActiveAndEnabled;
+
+            // PanelRenderer
+            if (panelComponent is Renderer renderer)
+                return renderer.enabled && renderer.gameObject.activeInHierarchy;
+
+            // Unknown panel component type, so don't block picking.
+            return true;
+        }
+#else
+        static bool IsPanelComponentActive(UIDocument panelComponent)
+        {
+            return panelComponent.isActiveAndEnabled;
+        }
+#endif
+
         /// <summary>
         /// Walks up the hierarchy, starting from the parent of the <paramref name="element"/> and returns the first
         /// <see cref="VisualElement"/> that is either of the type parameters.
@@ -370,9 +400,9 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
             rayOriginSphere.GetComponent<Renderer>().material.color = Color.yellow;
             m_RayOriginVisualizer = rayOriginSphere.transform;
 
-            // Create cylinder for document normal direction (red)
+            // Create cylinder for panel normal direction (red)
             GameObject normalIndicator = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            normalIndicator.name = "DocumentNormal";
+            normalIndicator.name = "PanelNormal";
             normalIndicator.transform.SetParent(m_VisualizersRoot.transform);
             normalIndicator.transform.localScale = new Vector3(0.005f, 0.05f, 0.005f);
             if (normalIndicator.TryGetComponent<Collider>(out var collider4))

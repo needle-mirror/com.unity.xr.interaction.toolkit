@@ -1,5 +1,8 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 using UnityEngine.Events;
-#if UIELEMENTS_MODULE_AVAILABLE
+#if UIELEMENTS_CONTROLS_AVAILABLE
 using UnityEngine.UIElements;
 #endif
 
@@ -23,7 +26,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.WorldSpaceUI
             set => m_OnButtonClicked = value;
         }
 
-#if UIELEMENTS_MODULE_AVAILABLE
+#if UIELEMENTS_CONTROLS_AVAILABLE
         UIDocument m_UIDocument;
         bool m_HasUIDocument;
 #if UNITY_6000_5_OR_NEWER

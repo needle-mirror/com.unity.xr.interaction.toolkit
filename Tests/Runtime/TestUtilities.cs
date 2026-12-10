@@ -1,3 +1,6 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -621,7 +624,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         }
 
         // A panel can only be made world space from code in Unity 6.3 or newer.
-#if UNITY_6000_3_OR_NEWER
+#if UNITY_6000_3_OR_NEWER && UIELEMENTS_CONTROLS_AVAILABLE
         /// <summary>
         /// Creates a world space UI Toolkit panel 2 meters in front of the origin, filled by a tall ScrollView.
         /// Destroy <paramref name="panelSettings"/> after the test.

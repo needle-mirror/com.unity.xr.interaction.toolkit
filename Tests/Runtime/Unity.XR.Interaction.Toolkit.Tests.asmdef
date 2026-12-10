@@ -31,6 +31,16 @@
             "define": "UIELEMENTS_MODULE_PRESENT"
         },
         {
+            "name": "com.unity.modules.uielementscontrols",
+            "expression": "1.0.0",
+            "define": "UIELEMENTS_CONTROLS_MODULE_PRESENT"
+        },
+        {
+            "name": "Unity",
+            "expression": "7000.0.0b1",
+            "define": "UNITY_7000_0_B1_OR_NEWER"
+        },
+        {
             "name": "com.unity.xr.arfoundation",
             "expression": "2.0.2",
             "define": "AR_FOUNDATION_PRESENT"

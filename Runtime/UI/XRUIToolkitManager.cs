@@ -265,10 +265,10 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
             if (panelComponent.panelSettings != null && panelComponent.panelSettings.colliderUpdateMode == ColliderUpdateMode.Keep)
                 return;
 #else
-            if (!interactable.TryGetComponent<UIDocument>(out var uiDocument))
+            if (!interactable.TryGetComponent<UIDocument>(out var panelComponent))
                 return;
 
-            if (uiDocument.panelSettings != null && uiDocument.panelSettings.colliderUpdateMode == ColliderUpdateMode.Keep)
+            if (panelComponent.panelSettings != null && panelComponent.panelSettings.colliderUpdateMode == ColliderUpdateMode.Keep)
                 return;
 #endif
 
@@ -327,11 +327,16 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
             if (!isActiveAndEnabled || col == null)
                 return;
 
-            var interactable = col.GetComponentInParent<XRBaseInteractable>();
+            // Include inactive objects, since deactivating the panel's GameObject also removes its collider.
+            var interactable = col.GetComponentInParent<XRBaseInteractable>(true);
             if (interactable == null)
                 return;
 
-            interactable.RefreshColliders();
+            // The panel raises the removal event before destroying the collider, so a refresh would still find it.
+            if (created)
+                interactable.RefreshColliders();
+            else
+                interactable.UnregisterCollider(col);
         }
 #endif
 

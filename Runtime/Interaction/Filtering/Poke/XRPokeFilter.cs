@@ -77,11 +77,19 @@ namespace UnityEngine.XR.Interaction.Toolkit.Filtering
         /// <summary>
         /// Whether this poke filter can process interactions.
         /// </summary>
+        /// <remarks>
+        /// Returns <see langword="false"/> until the filter has an interactable, a poke collider, and a Poke Threshold Datum,
+        /// such as before a UI Toolkit panel creates its collider. The filter never changes its own
+        /// <see cref="Behaviour.enabled"/> state.
+        /// </remarks>
         /// <seealso cref="IXRSelectFilter.canProcess"/>
         /// <seealso cref="IXRInteractionStrengthFilter.canProcess"/>
-        public virtual bool canProcess => isActiveAndEnabled && m_PokeLogic != null;
+        public virtual bool canProcess => isActiveAndEnabled && m_IsConfigured && m_PokeLogic != null;
 
         XRPokeLogic m_PokeLogic = new XRPokeLogic();
+
+        // Whether the poke logic has an interactable, a poke collider, and a Poke Threshold Datum.
+        bool m_IsConfigured;
 
         XRBaseInteractable m_SubscribedInteractable;
 
@@ -125,46 +133,27 @@ namespace UnityEngine.XR.Interaction.Toolkit.Filtering
         /// </summary>
         protected void Start()
         {
-            var incomplete = false;
+            if (m_Interactable == null)
+                m_Interactable = FindPokeInteractable();
+
+            if (m_PokeCollider == null)
+                m_PokeCollider = FindPokeCollider();
+
+            // Warn instead of disabling, since a missing part can be provided later (e.g. a UI Toolkit panel collider).
             if (m_Interactable == null)
             {
-                m_Interactable = FindPokeInteractable();
-                if (m_Interactable == null)
-                {
-                    Debug.LogWarning($"Could not find associated {nameof(XRBaseInteractable)} in scene." +
-                        $" This {nameof(XRPokeFilter)} will be disabled.", this);
-                    incomplete = true;
-                }
+                Debug.LogWarning($"Could not find associated {nameof(XRBaseInteractable)} in scene." +
+                    $" This {nameof(XRPokeFilter)} will not process interactions until one is assigned.", this);
             }
 
             if (m_PokeCollider == null)
             {
-                m_PokeCollider = FindPokeCollider();
-                if (m_PokeCollider == null)
-                {
-                    Debug.LogWarning($"Could not find a {nameof(Collider)} associated with this filter in the scene." +
-                        $" This {nameof(XRPokeFilter)} will be disabled until a collider is added to the interactable.", this);
-                    incomplete = true;
-                }
+                Debug.LogWarning($"Could not find a {nameof(Collider)} associated with this filter in the scene." +
+                    $" This {nameof(XRPokeFilter)} will not process interactions until a collider is added to the interactable.", this);
             }
 
             if (m_PokeConfiguration.Value == null)
-            {
                 Debug.LogWarning("Poke Data property has been improperly configured. Please assign a Poke Threshold Datum asset if configured to Use Asset.", this);
-                incomplete = true;
-            }
-
-            // Incomplete configuration, disable self to indicate this filter should not be processed.
-            // Subscribe even when incomplete so collidersChanged can trigger recovery
-            // (e.g. UI Toolkit panels that create colliders dynamically after Start).
-            if (incomplete)
-            {
-                if (m_Interactable != null)
-                    Subscribe(m_Interactable);
-
-                enabled = false;
-                return;
-            }
 
             Setup();
         }
@@ -181,19 +170,18 @@ namespace UnityEngine.XR.Interaction.Toolkit.Filtering
 
         void OnInteractableCollidersChanged(CollidersChangedEventArgs args)
         {
+            var previousCollider = m_PokeCollider;
             m_PokeCollider = FindPokeCollider();
 
             if (m_PokeCollider == null)
             {
-                enabled = false;
+                m_IsConfigured = false;
                 return;
             }
 
-            if (!enabled)
-            {
-                enabled = true;
+            // Reinitialize the poke logic with the bounds of a newly found collider.
+            if (m_PokeCollider != previousCollider)
                 Setup();
-            }
         }
 
         /// <summary>
@@ -299,13 +287,20 @@ namespace UnityEngine.XR.Interaction.Toolkit.Filtering
             var interactableValue = FindPokeInteractable();
             var colliderValue = FindPokeCollider();
             var thresholdValue = m_PokeConfiguration.Value;
-            if (interactableValue != null && colliderValue != null && thresholdValue != null)
-            {
+            var isConfigured = interactableValue != null && colliderValue != null && thresholdValue != null;
+            if (isConfigured)
                 m_PokeLogic.Initialize(interactableValue.GetAttachTransform(null), thresholdValue, colliderValue);
 
-                if (Application.isPlaying)
-                    Subscribe(interactableValue);
-            }
+            if (!Application.isPlaying)
+                return;
+
+            m_IsConfigured = isConfigured;
+            if (isConfigured)
+                m_PokeCollider = colliderValue;
+
+            // Subscribe even if incomplete, so collidersChanged can provide the collider later.
+            if (interactableValue != null)
+                Subscribe(interactableValue);
         }
 
         void Subscribe(XRBaseInteractable interactable)

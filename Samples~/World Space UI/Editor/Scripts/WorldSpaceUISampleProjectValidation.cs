@@ -44,19 +44,6 @@ namespace UnityEditor.XR.Interaction.Toolkit.Samples.WorldSpaceUI
         {
             new BuildValidationRule
             {
-                Message = $"[{k_SampleDisplayName}] {k_SampleDisplayName} sample from XR Interaction Toolkit ({k_XRIPackageName}) package only works on Unity 6.2 (6000.2.0a9) or newer.",
-                Category = k_Category,
-#if UNITY_6000_2_A9_OR_NEWER
-                CheckPredicate = () => true,
-#else
-                CheckPredicate = () => false,
-#endif
-                HelpText = $"To clear this error, delete the {k_SampleDisplayName} folder from the Assets/Samples/XR Interaction Toolkit/<version>/ project folder.",
-                FixItAutomatic = false,
-                Error = true,
-            },
-            new BuildValidationRule
-            {
                 Message = $"[{k_SampleDisplayName}] {k_StarterAssetsSampleName} sample from XR Interaction Toolkit ({k_XRIPackageName}) package must be imported or updated to use this sample. {GetImportSampleVersionMessage(k_Category, k_StarterAssetsSampleName, ProjectValidationUtility.minimumXRIStarterAssetsSampleVersion)}",
                 Category = k_Category,
                 CheckPredicate = () => ProjectValidationUtility.SampleImportMeetsMinimumVersion(k_Category, k_StarterAssetsSampleName, ProjectValidationUtility.minimumXRIStarterAssetsSampleVersion),

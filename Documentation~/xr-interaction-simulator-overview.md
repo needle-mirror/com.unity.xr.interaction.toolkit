@@ -56,6 +56,18 @@ With the `XR Interaction Simulator` and `XR Origin (XR Rig)` prefabs in your sce
 
 ![testing-xr-interaction-simulator](images/xr-interaction-simulator/testing-xr-interaction-simulator.gif)
 
+### Loading scenes with the XR Interaction Simulator
+
+The XR Interaction Simulator persists when you change scenes. The simulated headset, controller, and hand poses are relative to the XR Origin, so what happens to them depends on whether the XR Origin is replaced:
+
+* **The XR Origin is destroyed or replaced** (for example, a Single load of a scene with its own XR Origin, or a project respawning the XR Origin): The simulator resets the simulated device poses to their defaults, the same as when you enter Play mode. The camera starts at the new XR Origin, and the controllers and hands return to their default positions in front of it. Any movement, rotation, or height change you made with the simulator is discarded.
+* **The same XR Origin remains** (for example, an Additive load, or an XR Origin kept with `DontDestroyOnLoad`): The simulator keeps the simulated device poses, the same as a headset would.
+
+> [!NOTE]
+> If you keep one XR Origin across scenes and move it to a spawn point by setting its position directly, the simulated poses are kept, so the camera lands offset from the spawn point by however far you moved with the simulator. To place the user exactly at the spawn point, use teleportation or `XROrigin.MoveCameraToWorldLocation`.
+>
+> If you destroy the XR Origin and create its replacement in a later frame, the simulator doesn't detect the replacement, and the next scene load doesn't reset the simulated poses. To avoid this, create the replacement XR Origin in the same frame that you destroy the original.
+
 ## Setting the XR Interaction simulator to work with different input bindings
 
 The XR Interaction Simulator can be set up to work with any type of input that is supported by Unity's [Input System package](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest?subfolder=/manual/SupportedDevices.html). You are encouraged to tweak these key bindings (keystrokes mapped to each device action) to make the simulator fit your needs. Do this by editing the Input Action Assets in `Assets\Samples\XR Interaction Toolkit\<version>\XR Interaction Simulator`:

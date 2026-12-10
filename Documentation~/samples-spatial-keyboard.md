@@ -5,9 +5,6 @@ uid: xri-samples-spatial-keyboard
 
 The Spatial Keyboard sample provides base prefabs and scripts to add and customize a virtual keyboard. Currently the keyboard is built to work with input fields as the main use case, but can be expanded or customized to support use cases like buttons or a script based workflow.
 
-> [!NOTE]
-> The TextMesh Pro TMP Essential Resources should be imported to use this sample. Once TextMesh Pro has been installed, you can install the TMP Essential Resources by going to **Window** &gt; **TextMeshPro** &gt; **Import TMP Essential Resources** and importing all files when prompted.
-
 This sample is installed into the default location for package samples, in the `Assets\Samples\XR Interaction Toolkit\[version]\Spatial Keyboard` folder. You can move these Assets to a different location.
 
 |**Asset**|**Description**|
@@ -29,7 +26,6 @@ This sample is installed into the default location for package samples, in the `
 In order for this sample to function properly, a few additional packages and samples are required. Install these by clicking **Fix** in **Edit** &gt; **Project Settings** &gt; **XR Plug-in Management** &gt; **Project Validation** or by using the **Window** &gt; **Package Manager** window.
   * [Starter Assets](xref:xri-samples-starter-assets) sample - imported from Package Manager under XR Interaction Toolkit in the Samples area
   * [Hands Interaction Demo](xref:xri-samples-hands-interaction-demo) sample - imported from Package Manager under XR Interaction Toolkit in the Samples area
-  * TextMesh Pro - TMP Essential Resources must be installed. Import TMP Essential Resources by navigating to **Window** &gt; **TextMeshPro** &gt; **Import TMP Essential Resources**.
 
 ## Demo scene
 

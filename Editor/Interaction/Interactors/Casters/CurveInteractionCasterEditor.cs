@@ -25,8 +25,8 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors.Casters
         protected SerializedProperty m_RaycastTriggerInteraction;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="CurveInteractionCaster.raycastSnapVolumeInteraction"/>.</summary>
         protected SerializedProperty m_RaycastSnapVolumeInteraction;
-        /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="CurveInteractionCaster.raycastUIDocumentTriggerInteraction"/>.</summary>
-        protected SerializedProperty m_RaycastUIDocumentTriggerInteraction;
+        /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="CurveInteractionCaster.raycastUIToolkitTriggerInteraction"/>.</summary>
+        protected SerializedProperty m_RaycastUIToolkitTriggerInteraction;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="CurveInteractionCaster.targetNumCurveSegments"/>.</summary>
         protected SerializedProperty m_TargetNumCurveSegments;
         /// <summary><see cref="SerializedProperty"/> of the <see cref="SerializeField"/> backing <see cref="CurveInteractionCaster.hitDetectionType"/>.</summary>
@@ -61,8 +61,8 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors.Casters
             public static readonly GUIContent raycastTriggerInteraction = EditorGUIUtility.TrTextContent("Raycast Trigger Interaction", "Gets or sets type of interaction with trigger colliders via ray cast. Use Global refers to the Queries Hit Triggers setting in Physics Project Settings.");
             /// <summary><see cref="GUIContent"/> for <see cref="CurveInteractionCaster.raycastSnapVolumeInteraction"/>.</summary>
             public static readonly GUIContent raycastSnapVolumeInteraction = EditorGUIUtility.TrTextContent("Raycast Snap Volume Interaction", "Whether ray cast should include or ignore hits on trigger colliders that are snap volume colliders, even if the ray cast is set to ignore triggers.");
-            /// <summary><see cref="GUIContent"/> for <see cref="CurveInteractionCaster.raycastUIDocumentTriggerInteraction"/>.</summary>
-            public static readonly GUIContent raycastUIDocumentTriggerInteraction = EditorGUIUtility.TrTextContent("Raycast UI Document Trigger Interaction", "Whether ray cast should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer), even if the ray cast is set to ignore triggers.");
+            /// <summary><see cref="GUIContent"/> for <see cref="CurveInteractionCaster.raycastUIToolkitTriggerInteraction"/>.</summary>
+            public static readonly GUIContent raycastUIToolkitTriggerInteraction = EditorGUIUtility.TrTextContent("Raycast UI Toolkit Trigger Interaction", "Whether ray cast should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer), even if the ray cast is set to ignore triggers.");
             /// <summary><see cref="GUIContent"/> for <see cref="CurveInteractionCaster.targetNumCurveSegments"/>.</summary>
             public static readonly GUIContent targetNumCurveSegments = EditorGUIUtility.TrTextContent("Target Num Curve Segments", "Number of segments to sample along the curve.");
             /// <summary><see cref="GUIContent"/> for <see cref="CurveInteractionCaster.hitDetectionType"/>.</summary>
@@ -98,7 +98,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors.Casters
             m_RaycastMask = serializedObject.FindProperty("m_RaycastMask");
             m_RaycastTriggerInteraction = serializedObject.FindProperty("m_RaycastTriggerInteraction");
             m_RaycastSnapVolumeInteraction = serializedObject.FindProperty("m_RaycastSnapVolumeInteraction");
-            m_RaycastUIDocumentTriggerInteraction = serializedObject.FindProperty("m_RaycastUIDocumentTriggerInteraction");
+            m_RaycastUIToolkitTriggerInteraction = serializedObject.FindProperty("m_RaycastUIToolkitTriggerInteraction");
             m_TargetNumCurveSegments = serializedObject.FindProperty("m_TargetNumCurveSegments");
             m_HitDetectionType = serializedObject.FindProperty("m_HitDetectionType");
             m_CastDistance = serializedObject.FindProperty("m_CastDistance");
@@ -171,7 +171,7 @@ namespace UnityEditor.XR.Interaction.Toolkit.Interactors.Casters
                     EditorGUILayout.PropertyField(m_RaycastMask, Contents.raycastMask);
                     EditorGUILayout.PropertyField(m_RaycastTriggerInteraction, Contents.raycastTriggerInteraction);
                     EditorGUILayout.PropertyField(m_RaycastSnapVolumeInteraction, Contents.raycastSnapVolumeInteraction);
-                    EditorGUILayout.PropertyField(m_RaycastUIDocumentTriggerInteraction, Contents.raycastUIDocumentTriggerInteraction);
+                    EditorGUILayout.PropertyField(m_RaycastUIToolkitTriggerInteraction, Contents.raycastUIToolkitTriggerInteraction);
                 }
             }
         }

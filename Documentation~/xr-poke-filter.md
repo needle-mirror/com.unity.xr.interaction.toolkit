@@ -19,7 +19,9 @@ Filter component that allows for basic poke functionality and to define constrai
 
 ## Dynamic collider recovery
 
-If the `XRPokeFilter` cannot find a collider during `Start` (for example, when UI Toolkit creates its collider dynamically after the initial frame setup), the filter disables itself and subscribes to the interactable's `collidersChanged` event. When colliders are later added to the interactable via `RegisterCollider` or `RefreshColliders`, the filter receives a `CollidersChangedEventArgs`, detects the new collider, re-enables itself, and initializes poke interaction. No manual intervention is required.
+If the `XRPokeFilter` cannot find a collider during `Start` (for example, when UI Toolkit creates its collider dynamically after the initial frame setup), the filter stays enabled but does not process interactions, and `canProcess` returns `false`. The filter subscribes to the interactable's `collidersChanged` event. When colliders are later added to the interactable via `RegisterCollider` or `RefreshColliders`, the filter receives a `CollidersChangedEventArgs`, detects the new collider, and initializes poke interaction. No manual intervention is required.
+
+The same applies if the filter starts without its interactable or Poke Threshold Datum: it processes interactions once they're assigned. The filter never changes its own enabled state, so a filter you disable stays disabled until you enable it again.
 
 ## Interaction axis length
 

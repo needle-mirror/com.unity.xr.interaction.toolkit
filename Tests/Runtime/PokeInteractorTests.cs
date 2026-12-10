@@ -46,6 +46,16 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             (new Vector3(0f, 0f, 1.016f), false),
         };
 
+        /// <summary>
+        /// The part of the poke filter setup that is missing when the filter starts.
+        /// </summary>
+        public enum MissingPokeSetup
+        {
+            Interactable,
+            PokeThresholdDatum,
+            Collider,
+        }
+
         [TearDown]
         public void TearDown()
         {
@@ -645,23 +655,40 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
             yield return null;
 
-            // Switch to interactable B. The setter clears pokeCollider.
+            // Switch to interactable B. The select filter and the collidersChanged handler move together.
             filter.pokeInteractable = interactableB;
 
-            Assert.That(filter.pokeCollider, Is.Null);
+            var filtersA = new List<IXRSelectFilter>();
+            var filtersB = new List<IXRSelectFilter>();
+            interactableA.selectFilters.GetAll(filtersA);
+            interactableB.selectFilters.GetAll(filtersB);
+            Assert.That(filtersA, Has.No.Member(filter), "The filter should unsubscribe from the old interactable");
+            Assert.That(filtersB, Has.Member(filter), "The filter should subscribe to the new interactable");
+        }
 
-            // Fire collidersChanged on old interactable A.
-            // If the old subscription leaked, the handler would run and set pokeCollider.
-            var extraGO = new GameObject("Extra Collider");
-            interactableA.RegisterCollider(extraGO.AddComponent<BoxCollider>());
+        [UnityTest]
+        public IEnumerator PokeFilterCanProcessAfterInteractableReassigned()
+        {
+            TestUtilities.CreateInteractionManager();
+            var interactableA = TestUtilities.CreateSimpleInteractable();
+            var filter = interactableA.gameObject.AddComponent<XRPokeFilter>();
 
-            Assert.That(filter.pokeCollider, Is.Null, "collidersChanged from old interactable should not trigger the handler");
+            // Interactable B is out of reach of A, with the poke interactor inside it.
+            var interactableB = TestUtilities.CreateSimpleInteractable();
+            interactableB.transform.position = Vector3.right * 3f;
+            var interactor = TestUtilities.CreatePokeInteractor();
+            interactor.transform.position = interactableB.transform.position;
 
-            // Fire collidersChanged on new interactable B.
-            // The handler should run and re-discover the collider via GetComponentInChildren.
-            interactableB.RegisterCollider(goB.AddComponent<SphereCollider>());
+            yield return null; // Let Start() run
 
-            Assert.That(filter.pokeCollider, Is.Not.Null, "collidersChanged from new interactable should trigger the handler");
+            // Reassign without any collider change afterwards.
+            filter.pokeInteractable = interactableB;
+
+            yield return new WaitForFixedUpdate();
+            yield return null;
+
+            Assert.That(filter.canProcess, Is.True);
+            Assert.That(interactor.interactablesHovered, Is.EqualTo(new[] { interactableB }), "The poke should hover the reassigned interactable.");
         }
 
         [UnityTest]
@@ -694,6 +721,82 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             interactable.RegisterCollider(interactableGO.AddComponent<SphereCollider>());
 
             Assert.That(filter.pokeCollider, Is.Null, "collidersChanged should not trigger after setting pokeInteractable to null");
+        }
+
+        [UnityTest]
+        public IEnumerator PokeFilterStaysDisabledByUserWhenCollidersChange()
+        {
+            TestUtilities.CreateInteractionManager();
+
+            var go = new GameObject("Poke Interactable");
+            go.AddComponent<Rigidbody>().isKinematic = true;
+            var interactable = go.AddComponent<XRSimpleInteractable>();
+            var originalCollider = go.AddComponent<BoxCollider>();
+            var filter = go.AddComponent<XRPokeFilter>();
+
+            yield return null; // Let Start() run
+
+            Assert.That(filter.canProcess, Is.True);
+
+            // The user disables the filter, then the collider is replaced (e.g. a UI Toolkit panel toggled off and on).
+            filter.enabled = false;
+
+            interactable.UnregisterCollider(originalCollider);
+            Object.Destroy(originalCollider);
+
+            yield return null;
+
+            var newCollider = go.AddComponent<BoxCollider>();
+            interactable.RegisterCollider(newCollider);
+
+            Assert.That(filter.enabled, Is.False, "collidersChanged should not re-enable a filter the user disabled");
+            Assert.That(filter.canProcess, Is.False);
+            Assert.That(filter.pokeCollider, Is.EqualTo(newCollider));
+
+            // Re-enabling by the user resumes processing with the new collider.
+            filter.enabled = true;
+
+            Assert.That(filter.canProcess, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator PokeFilterRecoversWhenMissingSetupIsProvided([Values] MissingPokeSetup missing)
+        {
+            TestUtilities.CreateInteractionManager();
+
+            // Each case starts without one part of the setup.
+            var go = new GameObject("Poke Filter");
+            if (missing != MissingPokeSetup.Collider)
+                go.AddComponent<BoxCollider>();
+
+            XRSimpleInteractable interactable = null;
+            if (missing != MissingPokeSetup.Interactable)
+                interactable = go.AddComponent<XRSimpleInteractable>();
+
+            var filter = go.AddComponent<XRPokeFilter>();
+            if (missing == MissingPokeSetup.PokeThresholdDatum)
+                filter.pokeConfiguration = new PokeThresholdDatumProperty((PokeThresholdDatum)null);
+
+            yield return null; // Let Start() run
+
+            Assert.That(filter.enabled, Is.True, "The filter should not disable itself.");
+            Assert.That(filter.canProcess, Is.False);
+
+            switch (missing)
+            {
+                case MissingPokeSetup.Interactable:
+                    filter.pokeInteractable = go.AddComponent<XRSimpleInteractable>();
+                    break;
+                case MissingPokeSetup.PokeThresholdDatum:
+                    filter.pokeConfiguration = new PokeThresholdDatumProperty(new PokeThresholdData());
+                    break;
+                case MissingPokeSetup.Collider:
+                    go.AddComponent<BoxCollider>();
+                    interactable.RefreshColliders();
+                    break;
+            }
+
+            Assert.That(filter.canProcess, Is.True, "The filter should process once the missing part is provided.");
         }
     }
 }

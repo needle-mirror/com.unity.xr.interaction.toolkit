@@ -18,7 +18,7 @@ Before you can create interactions with the XR Interaction Toolkit, you must per
 To start using the toolkit, you must first take care of the following prerequisites:
 
 * [Install the toolkit](xref:xri-installation)
-* Choose a render pipeline: the Universal Render Pipeline (URP) provides the best performance and compatibility. While you can use the High Definition Render Pipeline (HDRP) or the Built-In Render Pipeline, both these options have more limitations on XR platforms. The core interaction toolkit doesn't depend on a particular render pipeline, but some assets in samples provided by the toolkit do use URP-based assets.
+* Choose a render pipeline: the Universal Render Pipeline (URP) provides the best performance and compatibility. While you can use the High Definition Render Pipeline (HDRP), it has more limitations on XR platforms. The core interaction toolkit doesn't depend on a particular render pipeline, but some assets in samples provided by the toolkit do use URP-based assets.
 * [Enable XR providers](xref:xr-configure-providers) for the devices that you plan to support.
 * [Import the toolkit Starter Assets](xref:xri-installation#installing-samples) (recommended): The Starter Assets contain Prefabs, presets, and Input Action assets.
 

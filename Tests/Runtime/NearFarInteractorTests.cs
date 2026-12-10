@@ -1,3 +1,6 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -112,7 +115,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(scrollEvents[0].delta.y, Is.EqualTo(-k_MomentumScrollDistance).Within(k_MomentumTolerance));
         }
 
-#if UIELEMENTS_MODULE_PRESENT && UNITY_6000_3_OR_NEWER
+#if UIELEMENTS_MODULE_PRESENT && UIELEMENTS_CONTROLS_AVAILABLE && UNITY_6000_3_OR_NEWER
         [UnityTest]
         public IEnumerator UIToolkitMomentumScrollsExactDistance()
         {
@@ -278,7 +281,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             }
         }
 
-#if UIELEMENTS_MODULE_PRESENT && UNITY_6000_3_OR_NEWER
+#if UIELEMENTS_MODULE_PRESENT && UIELEMENTS_CONTROLS_AVAILABLE && UNITY_6000_3_OR_NEWER
         [UnityTest]
         public IEnumerator UIToolkitMomentumContinuesUntilPressed()
         {
@@ -423,6 +426,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             interactor.enableNearCasting = enableNearCasting;
             interactor.enableFarCasting = false;
 
@@ -433,21 +437,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
 
             Assert.That(interactor.enableNearCasting, Is.EqualTo(enableNearCasting));
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.EqualTo(enableNearCasting));
@@ -459,6 +449,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             interactor.enableNearCasting = false;
             interactor.enableFarCasting = enableFarCasting;
@@ -479,20 +470,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.EqualTo(enableFarCasting));
@@ -543,6 +521,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             interactor.enableNearCasting = false;
             interactor.enableFarCasting = true;
@@ -587,20 +566,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.True);
@@ -655,6 +621,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractorWithXROrigin(out var camera);
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             interactor.enableNearCasting = false;
             interactor.enableFarCasting = true;
@@ -682,21 +649,11 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
+
+            Assert.That(interactable.isSelected, Is.True);
+            Assert.That(interactor.interactablesSelected, Is.EqualTo(new[] { interactable }));
 
             // Move interactable further out than UI
             interactor.interactionAttachController.MoveTo(interactor.transform.position + interactor.transform.forward * 10f);
@@ -720,6 +677,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             interactor.nearCasterSortingStrategy = NearFarInteractor.NearCasterSortingStrategy.SquareDistance;
 
             interactor.enableNearCasting = true;
@@ -746,20 +704,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.True);
@@ -918,6 +863,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             var manager = TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             interactor.enableNearCasting = true;
             interactor.enableFarCasting = true;
@@ -942,20 +888,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.isSelected, Is.False);
             Assert.That(interactor.interactablesSelected, Is.Empty);
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactable.isSelected, Is.True);
@@ -997,6 +930,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
         {
             TestUtilities.CreateInteractionManager();
             var interactor = TestUtilities.CreateNearFarInteractor();
+            interactor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
             interactor.transform.position = Vector3.zero;
             interactor.transform.forward = Vector3.forward;
 
@@ -1011,20 +945,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             yield return new WaitForFixedUpdate();
             yield return null;
 
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(interactor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
-            controllerRecorder.visitEachFrame = true;
-
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+            interactor.selectInput.QueueManualState(true, 1f);
             yield return null;
 
             Assert.That(interactor.interactablesSelected, Is.EqualTo(new[] { interactable }));

@@ -2434,29 +2434,6 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.colliders, Contains.Item(triggerCollider));
         }
 
-        [UnityTest]
-        public IEnumerator PokeFilterRecoversWhenCollidersRefreshed()
-        {
-            var manager = TestUtilities.CreateInteractionManager();
-
-            // Create interactable without a collider so XRPokeFilter disables itself at Start
-            var go = new GameObject("Poke Interactable");
-            var interactable = go.AddComponent<XRSimpleInteractable>();
-            var filter = go.AddComponent<XRPokeFilter>();
-
-            yield return null; // Let Start() run
-
-            // Filter should be disabled since no collider was found
-            Assert.That(filter.enabled, Is.False);
-
-            // Add a collider and refresh
-            go.AddComponent<BoxCollider>();
-            interactable.RefreshColliders();
-
-            Assert.That(filter.enabled, Is.True);
-            Assert.That(filter.pokeCollider, Is.Not.Null);
-        }
-
         [Test]
         public void InteractableRefreshCollidersDoesNotFireEventWhenUnchanged()
         {

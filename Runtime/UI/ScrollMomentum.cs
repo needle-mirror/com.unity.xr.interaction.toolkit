@@ -1,5 +1,11 @@
+#if UIELEMENTS_CONTROLS_MODULE_PRESENT || (UIELEMENTS_MODULE_PRESENT && !UNITY_7000_0_B1_OR_NEWER)
+#define UIELEMENTS_CONTROLS_AVAILABLE
+#endif
 #if UIELEMENTS_MODULE_PRESENT && UNITY_6000_2_OR_NEWER
 #define UITOOLKIT_WORLDSPACE_ENABLED
+#endif
+#if UITOOLKIT_WORLDSPACE_ENABLED && UIELEMENTS_CONTROLS_AVAILABLE
+#define UITOOLKIT_SCROLLVIEW_ENABLED
 #endif
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
@@ -44,7 +50,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
             // Looked up once when the momentum scroll starts so the per-frame update does no component lookups.
             public ScrollRect scrollRect;
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             public ScrollView scrollView;
 #endif
             public Vector2 remainingDistance;
@@ -53,7 +59,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
         readonly List<MomentumTarget> m_MomentumTargets = new List<MomentumTarget>();
         PointerEventData m_EventData;
         EventSystem m_EventDataEventSystem;
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
         float m_DefaultMouseWheelScrollSize;
         readonly EventCallback<PointerDownEvent> m_OnScrollViewPointerDown;
 
@@ -88,14 +94,15 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
 #if UITOOLKIT_WORLDSPACE_ENABLED
         /// <summary>
-        /// Adds an interactor scroll delta to the momentum scroll of the UI Toolkit <see cref="ScrollView"/> containing the hovered element.
+        /// Adds an interactor scroll delta to the momentum scroll of the UI Toolkit <c>ScrollView</c> containing the hovered element.
         /// </summary>
         /// <param name="hoveredElement">The element under the pointer.</param>
         /// <param name="scrollDelta">The interactor scroll delta, before the tracked scroll delta multiplier.</param>
         /// <returns>Returns <see langword="true"/> if a momentum scroll was started or extended, or <see langword="false"/>
-        /// if the hovered element is not inside a <see cref="ScrollView"/>.</returns>
+        /// if the hovered element is not inside a <c>ScrollView</c>, or the UI Elements Controls module is not present.</returns>
         internal bool TryAdd(VisualElement hoveredElement, Vector2 scrollDelta)
         {
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             if (scrollDelta == Vector2.zero || hoveredElement == null)
                 return false;
 
@@ -105,6 +112,10 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
             Add(new MomentumTarget { scrollView = scrollView }, scrollDelta * UIInputModule.GetActiveTrackedScrollDeltaMultiplier());
             return true;
+#else
+            // ScrollView is in the UI Elements Controls module, so without it there is nothing to scroll with momentum.
+            return false;
+#endif
         }
 #endif
 
@@ -205,7 +216,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
             newTarget.remainingDistance = distance;
             m_MomentumTargets.Add(newTarget);
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             // A press anywhere in the ScrollView content stops its momentum. Trickle down so presses on child elements count.
             // Registered on the content container, the same as the ScrollView's own press handling, so that handling runs
             // first and the ScrollView can still be dragged after the press.
@@ -226,13 +237,13 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
         void RemoveAt(int index)
         {
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             m_MomentumTargets[index].scrollView?.contentContainer.UnregisterCallback(m_OnScrollViewPointerDown, TrickleDown.TrickleDown);
 #endif
             m_MomentumTargets.RemoveAt(index);
         }
 
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
         void OnScrollViewPointerDown(PointerDownEvent evt)
         {
             var stoppedMomentum = false;
@@ -257,7 +268,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
         static bool IsSameTarget(in MomentumTarget first, in MomentumTarget second)
         {
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             if (first.scrollView != second.scrollView)
                 return false;
 #endif
@@ -266,7 +277,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
         static bool IsValid(in MomentumTarget target)
         {
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             // A disabled ScrollView stops, the same way UI Toolkit stops sending it scroll and pointer events.
             if (target.scrollView != null)
                 return target.scrollView.panel != null && target.scrollView.enabledInHierarchy;
@@ -276,7 +287,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
 
         static float GetDecelerationRate(in MomentumTarget target)
         {
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             if (target.scrollView != null)
                 return target.scrollView.scrollDecelerationRate;
 #endif
@@ -290,7 +301,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.UI
         // or once a uGUI scroll handler is disabled and no longer receives scroll events.
         bool Apply(in MomentumTarget target, Vector2 step)
         {
-#if UITOOLKIT_WORLDSPACE_ENABLED
+#if UITOOLKIT_SCROLLVIEW_ENABLED
             if (target.scrollView != null)
             {
                 if (m_DefaultMouseWheelScrollSize <= 0f)

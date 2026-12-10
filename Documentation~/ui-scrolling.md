@@ -14,10 +14,13 @@ The scene also needs to be set up for your UI system. Refer to [Set up UI Canvas
 
 To scroll with microgesture swipes or button presses, use a [Press Scroll Input](press-scroll-input.md). Each press scrolls a fixed distance. Use one per hand or controller.
 
+> [!NOTE]
+> Microgestures require the OpenXR Plugin and XR Hands packages, version 7.0.0-pre.1 or newer.
+
 To scroll with microgestures:
 
-1. Enable the **Hand Interaction Profile Microgestures** feature in the OpenXR settings.
-2. Create a **Value** action with a **Vector2** control type and add a **2D Vector** composite binding. Bind **Up** to `<HandInteractionMicrogestures>{LeftHand}/swipeForward`, **Down** to `swipeBackward`, **Left** to `swipeLeft`, and **Right** to `swipeRight`. Use `{RightHand}` for the right hand. Add an **Invert Vector 2** processor to the action with **Invert Y** disabled, so horizontal swipes scroll the same direction as the thumbstick. The [Starter Assets](xref:xri-samples-starter-assets) sample includes these as the `XRI Left Interaction/Microgesture Scroll` and `XRI Right Interaction/Microgesture Scroll` actions.
+1. Enable the **Hand Tracking Subsystem**, **Hand Interaction Profile**, and **Hand Interaction Profile Microgestures** features in the OpenXR settings. For details, refer to the XR Hands [microgesture requirements](xref:xrhands-microgestures#requirements).
+2. Create a **Value** action with a **Vector2** control type and bind it to `<XRHandDevice>{LeftHand}/microgestureSwipe`. Use `{RightHand}` for the right hand. Add an **Invert Vector 2** processor to the action with **Invert Y** disabled, so horizontal swipes scroll the same direction as the thumbstick. The [Starter Assets](xref:xri-samples-starter-assets) sample includes these as the `XRI Left Interaction/Microgesture Scroll` and `XRI Right Interaction/Microgesture Scroll` actions.
 3. Under each hand in your XR Origin, create a child GameObject, such as `Microgesture Scroll Input`, and add a **Press Scroll Input** component.
 4. On the Press Scroll Input, set **Scroll Input** to **Input Action Reference** and assign the action for that hand.
 5. On the Near-Far Interactor or XR Ray Interactor, set **UI Scroll Input** to [Object Reference](xref:xri-input-readers#object-reference) and assign the Press Scroll Input.
@@ -27,7 +30,7 @@ To scroll with microgestures:
 
 The `XR Origin Hands (XR Rig)` prefab in the [Hands Interaction Demo](xref:xri-samples-hands-interaction-demo) sample is already set up this way.
 
-To scroll with buttons, follow steps 2 to 6 and bind the buttons to the **2D Vector** composite instead. Refer to [Bind Scroll Input](xref:xri-press-scroll-input#bind-scroll-input) for more binding options.
+To scroll with buttons, follow steps 2 to 6 and bind the buttons to a **2D Vector** composite instead of the swipe control. Refer to [Bind Scroll Input](xref:xri-press-scroll-input#bind-scroll-input) for more binding options.
 
 ### UI Scroll Momentum
 

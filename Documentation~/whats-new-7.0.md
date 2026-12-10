@@ -38,37 +38,17 @@ The package version changed from 3.7 to 7.0 to align the package major version w
 
 The recommended version of the [XR Hands](https://docs.unity3d.com/Manual/com.unity.xr.hands.html) package is now 7.0.0-pre.1 or newer, which drives the aim pose input controls of `<XRHandDevice>` from Meta Hand Tracking Aim. The `XRI Default Input Actions` asset in the Starter Assets sample no longer binds the hand aim actions to `<MetaAimHand>`.
 
-### Interactors read input only from input readers
+## Breaking changes
 
-Interactors now always read input from their input reader properties, such as `selectInput` and `activateInput`. Interactors no longer read input from an XR Controller component.
+XR Interaction Toolkit 7.0 contains breaking changes:
 
-The interactor Inspectors no longer show the **Audio Events**, **Haptic Events**, or **XR Controller Configuration** sections, and interactors no longer convert these settings to feedback components at runtime. To play audio or haptics when interaction events occur, add the [Simple Audio Feedback](xref:xri-simple-audio-feedback) and [Simple Haptic Feedback](xref:xri-simple-haptic-feedback) components.
+* Interactors read input only from their input reader properties, not from an XR Controller component.
+* The Continuous Move Provider, Grab Move Provider, and Two-Handed Grab Move Provider components no longer apply gravity themselves. To apply gravity during locomotion, add a Gravity Provider component.
+* Locomotion providers require a Locomotion Mediator component, and no longer fall back to the obsolete Locomotion System component.
+* The AR gesture recognizers no longer support Input Manager touch input.
+* APIs marked obsolete in earlier versions now cause compiler errors instead of warnings.
 
-### Gravity requires a Gravity Provider
-
-The Continuous Move Provider, Grab Move Provider, and Two-Handed Grab Move Provider no longer apply gravity themselves, and their **Use Gravity** and **Gravity Application Mode** settings are removed. To apply gravity during locomotion, add a [Gravity Provider](xref:gravity-provider) component to your XR Origin.
-
-### Locomotion providers require a Locomotion Mediator
-
-Locomotion providers no longer fall back to the obsolete Locomotion System. Each locomotion provider requires a `LocomotionMediator`. For more information, refer to [Locomotion overview](xref:xri-locomotion).
-
-### AR gestures use Enhanced Touch input only
-
-The AR gesture recognizers create gestures only from Input System Enhanced Touch input. Input Manager touch input is no longer supported.
-
-## Obsolete APIs now cause compiler errors
-
-All obsolete APIs that previously reported a compiler warning now report a compiler error, and their implementations have been removed. Where an obsolete API is still used, for example from a precompiled assembly, properties return default values and methods throw a `NotSupportedException`. The Affordance System and its related APIs are unchanged.
-
-The following table lists the main obsolete components and APIs and their replacements:
-
-| Obsolete components and APIs | Replacement |
-| :--------------------------- | :---------- |
-| XR Controller (Action-based), XR Controller (Device-based), `XRBaseController`, XR Screen Space Controller, and `XRBaseControllerInteractor` | Input reader properties on interactors. Refer to the [XRI 3.0 upgrade guide](xref:xri-upgrade-guide-3-0). |
-| Locomotion System, Character Controller Driver, and the Action-based and Device-based Continuous Move, Continuous Turn, and Snap Turn Providers | `LocomotionMediator` and the Continuous Move, Continuous Turn, and Snap Turn Providers. Refer to [Locomotion overview](xref:xri-locomotion). |
-| AR Gesture Interactor, the AR interactables, `ARBaseGestureInteractable`, and `GestureTransformationUtility` | Cross-platform AR components. Refer to [AR interaction](xref:xri-ar-interaction). |
-| XR Device Simulator, `XRDeviceSimulatorLoader`, `SimulatedHandExpressionManager`, `HandExpressionCapture`, `HandExpressionDataExtractor`, and `SimulatedHandExpression.icon` | [XR Interaction Simulator](xref:xri-xr-interaction-simulator-overview) |
-| `InputHelpers` | `XRInputDeviceButtonReader` or `XRInputDeviceValueReader`. Refer to [Input readers](xref:xri-input-readers). |
+To upgrade your project, refer to [Upgrade to XR Interaction Toolkit 7.0](xref:xri-upgrade-guide-7-0).
 
 ## Removed
 

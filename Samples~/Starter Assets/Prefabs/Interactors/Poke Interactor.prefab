@@ -113,7 +113,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   m_PhysicsTriggerInteraction: 1
   m_SnapVolumeInteraction: 0
-  m_UIDocumentTriggerInteraction: 1
+  m_UIToolkitTriggerInteraction: 1
   m_RequirePokeFilter: 1
   m_EnableUIInteraction: 1
   m_ClickUIOnDown: 1

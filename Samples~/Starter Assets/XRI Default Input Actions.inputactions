@@ -1291,59 +1291,15 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "2DVector",
+                    "name": "",
                     "id": "cde1d495-df47-4cde-9048-109a2ff1b7db",
-                    "path": "2DVector",
+                    "path": "<XRHandDevice>{LeftHand}/microgestureSwipe",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Microgesture Scroll",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "773a5498-28e4-4e43-a6ee-2d8d34ab1a85",
-                    "path": "<HandInteractionMicrogestures>{LeftHand}/swipeForward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "9459cc8d-e29d-4399-a161-aa223afab5fa",
-                    "path": "<HandInteractionMicrogestures>{LeftHand}/swipeBackward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "4d3b8e0c-5c51-4490-849c-b785ed073d07",
-                    "path": "<HandInteractionMicrogestures>{LeftHand}/swipeLeft",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "d6ee5059-f11d-497a-a6cd-9e9bce371be1",
-                    "path": "<HandInteractionMicrogestures>{LeftHand}/swipeRight",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -2509,59 +2465,15 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "2DVector",
+                    "name": "",
                     "id": "f8d42f81-275f-4cf3-b00b-5488c3d92844",
-                    "path": "2DVector",
+                    "path": "<XRHandDevice>{RightHand}/microgestureSwipe",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Microgesture Scroll",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "832e602c-19df-4777-99b9-6cf398caed74",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeForward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "36666ee1-a647-4edb-8249-07b51055efff",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeBackward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "e5f7921d-bf71-4cb1-9fb9-1c75f86d9e06",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeLeft",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "e0214eda-1aee-4668-b106-20364b5fbf09",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeRight",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Scroll",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -2869,7 +2781,7 @@
                 {
                     "name": "",
                     "id": "2f17c6e3-8f08-4e09-8534-78d1f777871d",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/tapThumb",
+                    "path": "<XRHandDevice>{RightHand}/microgestureTapThumb",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -2878,114 +2790,26 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "2DVector",
+                    "name": "",
                     "id": "b1d6d213-5868-42ca-b178-2da490c0b261",
-                    "path": "2DVector",
+                    "path": "<XRHandDevice>{RightHand}/microgestureSwipe",
                     "interactions": "Sector(directions=12,sweepBehavior=1)",
                     "processors": "",
                     "groups": "",
                     "action": "Microgesture Snap Turn",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "up",
-                    "id": "cad7ebbd-b881-4238-875e-15a66a89c7de",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeForward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Snap Turn",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "19ff2a6b-53de-4a14-a4cd-a5cb45ee1b0c",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeBackward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Snap Turn",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "e2a554e4-317c-4961-a5fa-f40bfb5cf2e9",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeLeft",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Snap Turn",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "6e26d7f3-5448-41cf-b5ea-3c4cd9c5ad50",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeRight",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Snap Turn",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "2DVector",
+                    "name": "",
                     "id": "91bf42eb-a242-4f85-ba39-d39d73fccc50",
-                    "path": "2DVector",
+                    "path": "<XRHandDevice>{RightHand}/microgestureSwipe",
                     "interactions": "Sector(directions=3,sweepBehavior=1)",
                     "processors": "",
                     "groups": "",
                     "action": "Microgesture Step",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "a487e4d4-c840-4a38-a4a6-9352ed3d080b",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeForward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Step",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "02960f99-6a45-4cb9-986a-068f7ee79ac8",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeBackward",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Step",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "47152552-2186-499b-83fb-4b78d842771a",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeLeft",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Step",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "e7c0697f-d910-42b6-bfe6-6b7f0169324f",
-                    "path": "<HandInteractionMicrogestures>{RightHand}/swipeRight",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Microgesture Step",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 }
             ]
         },

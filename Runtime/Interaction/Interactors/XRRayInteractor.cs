@@ -498,32 +498,33 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
             set => m_RaycastSnapVolumeInteraction = value;
         }
 
+        [FormerlySerializedAs("m_RaycastUIDocumentTriggerInteraction")]
         [SerializeField]
-        QueryUIDocumentInteraction m_RaycastUIDocumentTriggerInteraction = QueryUIDocumentInteraction.Collide;
+        QueryUIToolkitInteraction m_RaycastUIToolkitTriggerInteraction = QueryUIToolkitInteraction.Collide;
 
         /// <summary>
         /// Whether ray cast should include or ignore hits on trigger colliders that are UI Toolkit panel colliders (UIDocument or PanelRenderer),
         /// even if the ray cast is set to ignore triggers.
         /// If you are not using UI Toolkit, you should set this property
-        /// to <see cref="QueryUIDocumentInteraction.Ignore"/> to avoid the performance cost.
+        /// to <see cref="QueryUIToolkitInteraction.Ignore"/> to avoid the performance cost.
         /// </summary>
         /// <remarks>
-        /// When set to <see cref="QueryUIDocumentInteraction.Collide"/> when <see cref="raycastTriggerInteraction"/> is set to ignore trigger colliders
+        /// When set to <see cref="QueryUIToolkitInteraction.Collide"/> when <see cref="raycastTriggerInteraction"/> is set to ignore trigger colliders
         /// (when set to <see cref="QueryTriggerInteraction.Ignore"/> or when set to <see cref="QueryTriggerInteraction.UseGlobal"/>
         /// while <see cref="Physics.queriesHitTriggers"/> is <see langword="false"/>),
         /// the ray cast query will be modified to include trigger colliders, but then this behavior will ignore any trigger collider
         /// hits that are not UI Toolkit panels.
         /// <br />
-        /// When set to <see cref="QueryUIDocumentInteraction.Ignore"/> when <see cref="raycastTriggerInteraction"/> is set to hit trigger colliders
+        /// When set to <see cref="QueryUIToolkitInteraction.Ignore"/> when <see cref="raycastTriggerInteraction"/> is set to hit trigger colliders
         /// (when set to <see cref="QueryTriggerInteraction.Collide"/> or when set to <see cref="QueryTriggerInteraction.UseGlobal"/>
         /// while <see cref="Physics.queriesHitTriggers"/> is <see langword="true"/>),
         /// this behavior will ignore any trigger collider hits that are UI Toolkit panels.
         /// </remarks>
         /// <seealso cref="raycastTriggerInteraction"/>
-        public QueryUIDocumentInteraction raycastUIDocumentTriggerInteraction
+        public QueryUIToolkitInteraction raycastUIToolkitTriggerInteraction
         {
-            get => m_RaycastUIDocumentTriggerInteraction;
-            set => m_RaycastUIDocumentTriggerInteraction = value;
+            get => m_RaycastUIToolkitTriggerInteraction;
+            set => m_RaycastUIToolkitTriggerInteraction = value;
         }
 
         [SerializeField]
@@ -1169,7 +1170,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
         // Cached trigger filter settings, updated once per frame in UpdateRaycastHits
         bool m_BaseQueryHitsTriggers;
         bool m_CollideWithSnapVolumes;
-        bool m_CollideWithUIDocuments;
+        bool m_CollideWithUIToolkitPanels;
         QueryTriggerInteraction m_ResolvedQueryTriggerInteraction;
 
         /// <summary>
@@ -2502,7 +2503,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
                 if (m_HitDetectionType != HitDetectionType.ConeCast)
                     m_RaycastHitsCount = TriggerColliderFilterUtility.FilterTriggerColliders(
                         interactionManager, m_RaycastHits, m_RaycastHitsCount,
-                        m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIDocuments);
+                        m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIToolkitPanels);
 
                 // Sort all the hits by distance along the curve since the results of the 3D ray cast are not ordered.
                 // Sorting is done after filtering above for performance.
@@ -2544,7 +2545,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
             {
                 optimalHits = TriggerColliderFilterUtility.FilterTriggerColliders(
                     interactionManager, s_SpherecastScratch, optimalHits,
-                    m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIDocuments);
+                    m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIToolkitPanels);
 
                 for (var i = 0; i < optimalHits; ++i)
                 {
@@ -2591,7 +2592,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
                 {
                     initialResults = TriggerColliderFilterUtility.FilterTriggerColliders(
                         interactionManager, s_SpherecastScratch, initialResults,
-                        m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIDocuments);
+                        m_BaseQueryHitsTriggers, m_CollideWithSnapVolumes, m_CollideWithUIToolkitPanels);
 
                     for (var i = 0; (i < initialResults && hitCounter < results.Length); i++)
                     {
@@ -2639,12 +2640,12 @@ namespace UnityEngine.XR.Interaction.Toolkit.Interactors
         void UpdateTriggerFilterSettings()
         {
             m_CollideWithSnapVolumes = m_RaycastSnapVolumeInteraction == QuerySnapVolumeInteraction.Collide;
-            m_CollideWithUIDocuments = m_RaycastUIDocumentTriggerInteraction == QueryUIDocumentInteraction.Collide;
+            m_CollideWithUIToolkitPanels = m_RaycastUIToolkitTriggerInteraction == QueryUIToolkitInteraction.Collide;
 
             m_BaseQueryHitsTriggers = m_RaycastTriggerInteraction == QueryTriggerInteraction.Collide ||
                 (m_RaycastTriggerInteraction == QueryTriggerInteraction.UseGlobal && Physics.queriesHitTriggers);
 
-            m_ResolvedQueryTriggerInteraction = (m_BaseQueryHitsTriggers || m_CollideWithSnapVolumes || m_CollideWithUIDocuments)
+            m_ResolvedQueryTriggerInteraction = (m_BaseQueryHitsTriggers || m_CollideWithSnapVolumes || m_CollideWithUIToolkitPanels)
                 ? QueryTriggerInteraction.Collide
                 : QueryTriggerInteraction.Ignore;
         }

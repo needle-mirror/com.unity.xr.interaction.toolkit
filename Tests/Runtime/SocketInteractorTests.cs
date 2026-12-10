@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Utils;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace UnityEngine.XR.Interaction.Toolkit.Tests
@@ -105,20 +106,13 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             Assert.That(interactable.selectMode, Is.EqualTo(InteractableSelectMode.Single));
 
             var directInteractor = TestUtilities.CreateDirectInteractor();
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(directInteractor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
+            directInteractor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             yield return new WaitForFixedUpdate();
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+
+            directInteractor.selectInput.QueueManualState(true, 1f);
+            // Only need to wait one frame since the single select mode should cause the socket selection to first exit
+            // before being selected by the direct interactor.
             yield return null;
 
             Assert.That(socketInteractor.interactablesSelected, Is.Empty);
@@ -134,20 +128,16 @@ namespace UnityEngine.XR.Interaction.Toolkit.Tests
             interactable.selectMode = InteractableSelectMode.Multiple;
 
             var directInteractor = TestUtilities.CreateDirectInteractor();
-            var controllerRecorder = TestUtilities.CreateControllerRecorder(directInteractor, (recording) =>
-            {
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.0f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    false, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(0.1f, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-                recording.AddRecordingFrameNonAlloc(new XRControllerState(float.MaxValue, Vector3.zero, Quaternion.identity, InputTrackingState.All, true,
-                    true, false, false));
-            });
-            controllerRecorder.isPlaying = true;
+            directInteractor.selectInput.inputSourceMode = XRInputButtonReader.InputSourceMode.ManualValue;
 
             yield return new WaitForFixedUpdate();
-            yield return new WaitForSeconds(0.1f);
-            // The recorder applies the press on its second Update; a single slow frame can satisfy the wait before that.
+
+            directInteractor.selectInput.QueueManualState(true, 1f);
+            // Wait two frames. The first frame is for XRInteractionManager to enter selection of the direct interactor,
+            // which multiple select mode allows alongside the socket. The second is for
+            // XRInteractionManager.ClearInteractorSelection to exit selection of the socket, since its CanSelect
+            // only keeps a selection while it is the exclusive interactor selecting.
+            yield return null;
             yield return null;
 
             Assert.That(socketInteractor.interactablesSelected, Is.Empty);

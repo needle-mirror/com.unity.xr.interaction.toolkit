@@ -10,6 +10,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 <!-- Headers should be listed in this order: Added, Changed, Deprecated, Removed, Fixed, Security -->
 
+## [7.0.0-pre.2] - 2026-12-10
+
+### Added
+
+- Added Project Validation rules to the Hands Interaction Demo sample that recommend enabling the **Hand Tracking Subsystem** and **Hand Interaction Profile Microgestures** OpenXR features, which the sample's hand tracking and microgestures require.
+
+### Changed
+
+- Changed the microgesture input actions in the `XRI Default Input Actions` asset in the Starter Assets sample to bind to `<XRHandDevice>` controls instead of `<HandInteractionMicrogestures>`. Requires the OpenXR Plugin and XR Hands packages, version 7.0.0-pre.1 or newer. Reimport the Starter Assets sample to get the updated bindings.
+- Changed `XRPokeFilter` to no longer disable itself when its interactable, collider, or Poke Threshold Datum is missing. `canProcess` now returns `false` until all three are available, and the filter starts processing once the missing part is provided, instead of the filter disabling and re-enabling itself.
+- Changed the XR Interaction Simulator input readers to have default values, so a simulator added from a script instead of the sample prefab no longer throws errors every frame.
+- Updated the `DepthOnly` shader in the Hands Interaction Demo to include a basic VS/FS program as part of migration away from fixed-function shaders.
+
+### Fixed
+
+- Fixed the camera not being positioned with the XR Origin after changing scenes while using the XR Interaction Simulator. The simulator now resets the simulated HMD, controller, and hand poses when a scene change destroys or replaces the XR Origin.
+- Fixed XR Interaction Simulator point-and-click aiming controllers and hands at UI on Screen Space - Camera canvases as if it were world space UI, which could make a simulated controller face backward when the canvas was close to the camera. Screen Space - Camera canvases are now treated like Screen Space - Overlay canvases.
+- Fixed a `MissingReferenceException` thrown by UI Toolkit hover processing when the `PanelRenderer` or `UIDocument` under an interactor's pointer was destroyed.
+- Fixed disabling a world space `UIDocument` hovered by an `XRPokeInteractor` throwing a `MissingReferenceException` and leaving the UI hover active.
+- Fixed a `NullReferenceException` thrown every frame while an `XRPokeInteractor` hovered a disabled world space `PanelRenderer`, or a disabled `UIDocument` that keeps its collider.
+- Fixed a destroyed collider staying registered with an interactable after its world space `UIDocument` was disabled or its GameObject deactivated.
+- Fixed a shader compilation error in the `UI-NoZTest` shader in the Starter Assets sample on Unity 7000.1 or newer by removing the fixed-function `Lighting` command, which has no effect in programmable shaders and is no longer supported.
+- Fixed `XRPokeFilter` re-enabling itself after being disabled by the user when its interactable's colliders changed, such as when a world space `UIDocument` was disabled and re-enabled.
+- Fixed missing font asset warnings in the Starter Assets, Hands Interaction Demo, Spatial Keyboard, World Space UI, and visionOS samples.
+- Fixed compiler error due to splitting out the UI Elements module to include a new UI Element Controls module.
+
 ## [7.0.0-pre.1] - 2026-11-14
 
 ### Added
@@ -26,6 +52,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Added microgesture UI scrolling to the `XR Origin Hands (XR Rig)` prefab in the Hands Interaction Demo sample.
 - Added `PanelRenderer` support for world-space UI Toolkit panels when using poke, ray, and near-far interaction.
 - Added `panelComponent` property to `UIHoverEventArgs` for identifying the panel host (`UIDocument` or `PanelRenderer`) during hover events.
+- Added [`QueryUIToolkitInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.UI.QueryUIToolkitInteraction), [`XRRayInteractor.raycastUIToolkitTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor.raycastUIToolkitTriggerInteraction), [`CurveInteractionCaster.raycastUIToolkitTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.Casters.CurveInteractionCaster.raycastUIToolkitTriggerInteraction), and [`XRPokeInteractor.uiToolkitTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor.uiToolkitTriggerInteraction), which replace the deprecated UI Document trigger interaction settings and apply to both `UIDocument` and `PanelRenderer` panels.
 
 ### Changed
 
@@ -40,6 +67,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Changed the AR gesture recognizers to only create gestures from Input System Enhanced Touch input. Input Manager touch input is no longer supported.
 - Changed the XR Interaction Simulator to no longer look for an obsolete `SimulatedHandExpressionManager` in the scene.
 - Changed `GazeInputManager` in the Starter Assets sample to also detect eye tracking devices that disconnect.
+- Changed the UI Toolkit panels in the World Space UI sample to use `PanelRenderer` instead of `UIDocument`.
 - Changed the sample descriptions in the Package Manager to link the XR Hands package wherever a sample needs one of its samples, and to fix a typo and stray spaces.
 - Changed the `ButtonEventSample` script in the World Space UI sample to support `PanelRenderer` panels in addition to `UIDocument`.
 - All samples have been updated to only support the Universal Render Pipeline and have been reserialized for Unity 7000.0.
@@ -47,6 +75,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Deprecated
 
 - Deprecated `UIHoverEventArgs.uiDocument`. Use `UIHoverEventArgs.panelComponent` instead, which is set for both `UIDocument` and `PanelRenderer` panels.
+- Deprecated the following UI Document trigger interaction APIs because they apply to both `UIDocument` and `PanelRenderer` panels. Use the UI Toolkit APIs named in each item instead.
+  - [`QueryUIDocumentInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.UI.QueryUIDocumentInteraction). Use `QueryUIToolkitInteraction` instead.
+  - [`XRRayInteractor.raycastUIDocumentTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor.raycastUIDocumentTriggerInteraction). Use `XRRayInteractor.raycastUIToolkitTriggerInteraction` instead.
+  - [`CurveInteractionCaster.raycastUIDocumentTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.Casters.CurveInteractionCaster.raycastUIDocumentTriggerInteraction). Use `CurveInteractionCaster.raycastUIToolkitTriggerInteraction` instead.
+  - [`XRPokeInteractor.uiDocumentTriggerInteraction`](xref:UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor.uiDocumentTriggerInteraction). Use `XRPokeInteractor.uiToolkitTriggerInteraction` instead.
+  - `XRRayInteractorEditor.m_RaycastUIDocumentTriggerInteraction` and `XRRayInteractorEditor.Contents.raycastUIDocumentTriggerInteraction`. Use `m_RaycastUIToolkitTriggerInteraction` and `Contents.raycastUIToolkitTriggerInteraction` instead.
+  - `XRPokeInteractorEditor.m_UIDocumentTriggerInteraction` and `XRPokeInteractorEditor.Contents.uiDocumentTriggerInteraction`. Use `m_UIToolkitTriggerInteraction` and `Contents.uiToolkitTriggerInteraction` instead.
 - Deprecated the following APIs because the `PlaneClassification` enum they use is now obsolete in AR Foundation. Use [`ARTransformer.planeClassifications`](xref:UnityEngine.XR.Interaction.Toolkit.Transformers.ARTransformer.planeClassifications) instead. Existing values in the deprecated list still migrate to `planeClassifications` automatically at runtime, or with the **Migrate to Plane Classifications** button in the Inspector.
   - [`ARTransformer.planeClassificationsList`](xref:UnityEngine.XR.Interaction.Toolkit.Transformers.ARTransformer.planeClassificationsList)
   - `ARTransformerEditor.m_PlaneClassificationsList`
@@ -65,7 +100,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   - `InputHelpers`.
   - `SimulatedHandExpression.icon`, which was sourced from the obsolete `HandExpressionCapture`.
 
-  Refer to [What's new in version 7.0](xref:xri-whats-new-7-0).
+  For more information, refer to [Upgrade to XR Interaction Toolkit 7.0](xref:xri-upgrade-guide-7-0).
 - Removed the **Audio Events**, **Haptic Events**, and **XR Controller Configuration** sections from the interactor Inspectors. Use the [Simple Audio Feedback](xref:xri-simple-audio-feedback) and [Simple Haptic Feedback](xref:xri-simple-haptic-feedback) components instead.
 - Removed the **Use Gravity** and **Gravity Application Mode** settings from `ContinuousMoveProvider`, `GrabMoveProvider`, and `TwoHandedGrabMoveProvider`. Use a `GravityProvider` component instead.
 - Removed obsolete APIs that previously reported a compiler error, including `XRRig`, `XRLegacyGrabTransformer`, `XRInteractableEvent`, `XRInteractorEvent`, and the members that used `XRBaseInteractor` and `XRBaseInteractable` in place of the interaction interfaces.

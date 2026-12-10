@@ -96,15 +96,6 @@ The validation checks for the toolkit include:
 
    Some of the materials in the [Starter Assets](xref:xri-samples-starter-assets) use Shader Graph shaders. To fix this problem, you can install the Shader Graph package or change the materials to use a different type of shader.
 
-   > [!IMPORTANT]
-   > Shader Graph does not support [single-pass instanced rendering](xref:SinglePassStereoRendering) on the Built-In Render Pipeline. If your project uses the Built-In Render Pipeline, you can do one of the following:
-   >
-   > * Change the **Render Mode** to **Multi-pass** in the settings for each XR Provider Plug-in in the project. Typically, single-pass instanced rendering provides better performance.
-   > * Replace the shaders of any Materials that use a Shader Graph shader with a different shader type.
-   > * Update the render pipeline to the Universal Render Pipeline (URP).
-
-   [!include[](snippets/birp-deprecated-warning.md)]
-
 * Starter Assets: _Interaction Layer 31 should be set to 'Teleport' for teleportation locomotion._
 
    By convention, the teleportation assets use layer 31 and expect it to be named, "Teleport". To fix this issue, you can assign the name in the [XR Interaction Toolkit settings](#interaction-layers). You can also ignore the warning if you don't implement teleportation or you want to use a different layer. If you use a different layer, you might have to adjust the **Interaction Layer Mask** property of any **Interactors** used to trigger teleportation.
